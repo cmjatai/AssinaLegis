@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * Strategy: risco fora de um branch local, e risco Crítico ou Alto sem a dúvida que pede a decisão
+ * Strategy: risco no repositório público, e risco Crítico ou Alto sem a dúvida que pede a decisão
  * (SPEC-SEG). A mensagem traz só o ID.
  */
 class VerificacaoDeRiscos implements Verificacao {
@@ -24,7 +24,7 @@ class VerificacaoDeRiscos implements Verificacao {
         for (Spec spec : acervo.specs()) {
             for (Regra risco : spec.riscos()) {
                 if (ambiente.publico()) {
-                    achados.add(achado(spec, risco, "só pode ficar em branch local"));
+                    achados.add(achado(spec, risco, "só pode ir ao repositório interno"));
                 }
                 if (risco.severidade().filter(Severidade::exigeDuvida).isPresent() && !apontaDuvida(spec, risco)) {
                     achados.add(achado(spec, risco, "não aponta para uma dúvida D<n> existente"));

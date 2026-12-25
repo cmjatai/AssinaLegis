@@ -32,7 +32,7 @@ class VerificacaoDeRiscosTest {
     }
 
     @Test
-    @DisplayName("Risco bem escrito em branch local não tem achado")
+    @DisplayName("Risco bem escrito em branch do repositório interno não tem achado")
     void casoLimpo() throws IOException {
         assertEquals(List.of(), achados(BEM_ESCRITOS, BRANCH_LOCAL));
     }

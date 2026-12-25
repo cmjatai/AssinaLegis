@@ -59,7 +59,7 @@ confere_ids_de_fora() {
 mostra_publicacao() {
     local severidade
     if grep -qE -- '-SEG-[0-9]{3}' "$spec"; then
-        echo "PUSH   NÃO: a spec tem ou cita risco (branch só local)"
+        echo "PUSH   NÃO: a spec tem ou cita risco (só ao repositório interno)"
         for severidade in Crítica Alta Média Baixa; do
             echo "       $severidade: $(grep -E "^- $ID \[$severidade\]" "$spec" | grep -c -- '-SEG-')"
         done

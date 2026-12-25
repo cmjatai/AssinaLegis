@@ -21,7 +21,7 @@ mvn -q test -Dtest='ApiServiceTest#nomeDoTeste'   # um teste
 mvn -q test -Dgroups=<ID>                     # os testes ligados a uma regra de spec (@Tag)
 mvn -q test -Dtest=SpecsCheckTest             # a checagem das specs (docs/specs/README.md)
 mvn javafx:run                                # roda o aplicativo (abre a janela)
-mvn javafx:run -Dapp.debug=true               # com o modo debug
+mvn javafx:run -Dapp.debug.mode=true               # com o modo debug
 # Os três abaixo gravam em dist/: no checkout, só a pedido (veja Armadilhas)
 mvn -B clean package                          # JARs em target/ e o uber-JAR em dist/
 mvn -B clean package -Pdeb                    # instalador .deb em dist/ (exige dpkg e fakeroot)
@@ -130,9 +130,9 @@ O limite de uso é do responsável e tem de durar a semana. Valem inteiras as re
   tentativa automática pode bloquear o token.
 - Teste nunca usa certificado, PIN ou senha reais, nem fala com servidor de verdade: o cliente HTTP é
   trocado por dublê.
-- Risco de segurança encontrado é registrado na spec da capacidade, num branch local, sem push, e avisado
-  ao responsável (`docs/specs/README.md`, seção Publicação). Não o descreva em commit, PR, issue nem
-  neste arquivo.
+- Risco de segurança encontrado é registrado na spec da capacidade, num branch que nunca vai ao
+  repositório público, só ao interno (remoto `interno`), enviado pelo responsável, e avisado ao responsável
+  (`docs/specs/README.md`, seção Publicação). Não o descreva em commit, PR, issue nem neste arquivo.
 
 ## Armadilhas
 
@@ -168,6 +168,8 @@ O limite de uso é do responsável e tem de durar a semana. Valem inteiras as re
 
 ## Documentação
 
+Compilar, testar e gerar os instaladores: `docs/guias/build.md`.
+
 Specs em `docs/specs/<dominio>/<capacidade>.md`. Leia `docs/specs/README.md` (cabeçalho, marcadores, IDs,
 fluxo, ligação com os testes, checagem, varredura de segurança, publicação) antes de criar ou alterar uma
 spec. Skills: `spec-legado` para comportamento existente, `spec-nova` para funcionalidade nova,
@@ -175,8 +177,3 @@ spec. Skills: `spec-legado` para comportamento existente, `spec-nova` para funci
 
 O plano, os cartões e os levantamentos ficam fora do repositório, em `~/.claude/plans/assinalegis/`
 (`LEIA-ME.md` é o índice).
-
-## Em construção
-
-- O `README.md`, `.github/copilot-instructions.md` e `.github/instructions/` trazem as instruções escritas
-  para o Copilot: são pista, não regra, e serão apagadas quando as specs de legado estiverem escritas.

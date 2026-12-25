@@ -146,8 +146,8 @@ Para **gerar instaladores nativos** (perfis `deb` e `windows`) são necessários
 ### Clonar o repositório
 
 ```bash
-git clone https://github.com/camara-jatai/assinalegis.git
-cd assinalegis
+git clone https://github.com/cmjatai/AssinaLegis.git
+cd AssinaLegis
 ```
 
 ### Executar em modo desenvolvimento (sem gerar JAR)
@@ -185,7 +185,7 @@ mvn test
 ### Ativar modo debug
 
 ```bash
-mvn javafx:run -Dapp.debug=true
+mvn javafx:run -Dapp.debug.mode=true
 ```
 
 ---
@@ -200,7 +200,7 @@ O projeto usa o plugin `jpackage-maven-plugin` para empacotar o aplicativo com u
 mvn clean package -Pdeb
 ```
 
-Gera: `dist/AssinaLegis-<versão>.deb`
+Gera: `dist/assinalegis_<versão>_amd64.deb`
 
 O pacote `.deb` instala o aplicativo em `/opt/assinalegis/`, cria entrada no menu de aplicativos e link simbólico em `/usr/bin/assinalegis`.
 
@@ -215,7 +215,7 @@ mvn clean package -Pwindows
 Gera: `dist/AssinaLegis-<versão>.msi`
 
 > **Por que os instaladores não estão no repositório?**
-> O `jpackage` embute uma runtime Java completa no instalador, resultando em arquivos de 120–200 MB. Para evitar poluir o histórico Git, os instaladores prontos são distribuídos via Google Drive (veja a [seção 1](#1-para-usuários-finais--download-e-instalação)).
+> O `jpackage` embute uma runtime Java completa no instalador, resultando em arquivos de 120–200 MB. Para evitar poluir o histórico Git, os instaladores prontos são distribuídos pelas releases do GitHub (veja a [seção 1](#1-para-usuários-finais--download-e-instalação)).
 
 ---
 
@@ -253,9 +253,10 @@ assinalegis/
 │       └── prerm                                ← script pré-remoção .deb
 ├── dist/                                         ← artefatos gerados (gitignored)
 ├── pom.xml
+├── CLAUDE.md                                     ← convenções do projeto
+├── docs/                                         ← guias e specs
 └── .github/
-    ├── copilot-instructions.md                  ← instruções para o GitHub Copilot
-    └── instructions/                            ← instruções detalhadas por área
+    └── workflows/                                ← integração contínua
 ```
 
 ---
@@ -375,20 +376,10 @@ O PDF de cada proposição é baixado do endereço que vem no campo `texto_origi
 Controlado pela propriedade `app.debug.mode` no `pom.xml` (padrão: `false`). Para habilitar sem alterar o POM:
 
 ```bash
-mvn javafx:run -Dapp.debug=true
+mvn javafx:run -Dapp.debug.mode=true
 ```
 
-### Instruções para o GitHub Copilot
-
-O diretório `.github/instructions/` contém arquivos de instrução detalhados que o GitHub Copilot carrega automaticamente ao trabalhar em cada área do código:
-
-| Arquivo | Quando é carregado |
-|---|---|
-| `arquitetura.instructions.md` | Qualquer arquivo `.java` |
-| `javafx-ui.instructions.md` | Controllers, FXMLs, CSS |
-| `assinatura-digital.instructions.md` | `AssinaturaService`, `TokenService` |
-| `api-integracao.instructions.md` | `ApiService`, `ConfigService` |
-| `build-packaging.instructions.md` | `pom.xml`, `packaging/`, `module-info.java` |
+As convenções do projeto estão em [`CLAUDE.md`](CLAUDE.md); os guias e as specs, em [`docs/`](docs/).
 
 ---
 
