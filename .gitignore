@@ -44,3 +44,6 @@ Thumbs.db
 # JPackage output
 dist/
 
+# Claude Code: configuração local de cada máquina
+.claude/settings.local.json
+
