@@ -263,6 +263,8 @@ assinalegis/
 
 ## 9. Arquitetura e Tecnologias
 
+O código novo ou refatorado segue o contrato de implementação, em [`docs/arquitetura.md`](docs/arquitetura.md).
+
 ### Stack tecnológico
 
 | Camada | Tecnologia | Versão |

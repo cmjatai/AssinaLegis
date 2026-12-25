@@ -15,11 +15,12 @@ O repositório é **público** (`cmjatai/AssinaLegis`). A produção é o branch
 ## Comandos
 
 ```bash
-mvn -B test                                   # a suíte inteira: 161 testes, menos de 20 s
+mvn -B test                                   # a suíte inteira: 191 testes, menos de 20 s
 mvn -q test -Dtest=AssinaturaServiceTest      # uma classe de teste
 mvn -q test -Dtest='ApiServiceTest#nomeDoTeste'   # um teste
 mvn -q test -Dgroups=<ID>                     # os testes ligados a uma regra de spec (@Tag)
 mvn -q test -Dtest=SpecsCheckTest             # a checagem das specs (docs/specs/README.md)
+mvn -q test -Dtest=ArquiteturaTest            # o contrato de implementação (docs/arquitetura.md)
 mvn javafx:run                                # roda o aplicativo (abre a janela)
 mvn javafx:run -Dapp.debug.mode=true               # com o modo debug
 # Os três abaixo gravam em dist/: no checkout, só a pedido (veja Armadilhas)
@@ -79,8 +80,10 @@ O limite de uso é do responsável e tem de durar a semana. Valem inteiras as re
 | `src/main/resources/` | `application.properties` (filtrado pelo Maven) e ícones |
 | `src/test/java/br/leg/go/jatai/assinalegis/` | Testes JUnit 5 e TestFX |
 | `src/test/java/br/leg/go/jatai/assinalegis/specs/` | A checagem das specs (`SpecsCheckTest`), só de teste |
+| `src/test/java/br/leg/go/jatai/assinalegis/arquitetura/` | A conferência do contrato de implementação (`ArquiteturaTest`), só de teste |
 | `packaging/linux/` | `postinst` e `prerm` do `.deb` |
 | `docs/specs/` | Specs: as regras do sistema |
+| `docs/arquitetura.md` | Contrato de implementação: a forma do código novo ou refatorado |
 | `.claude/skills/` | Skills `spec-legado`, `spec-nova` e `lote-assinalegis` |
 | `dist/`, `target/` | Saída do build, fora do git |
 
@@ -91,8 +94,8 @@ O limite de uso é do responsável e tem de durar a semana. Valem inteiras as re
   não a mova sem pedido. Código novo ou refatorado não cria Singleton nem método estático de serviço:
   organiza-se em classes com o padrão de projeto consagrado que melhor encaixa, cada uma com uma
   responsabilidade, recebendo as colaboradoras pelo construtor. O desenho proposto diz o padrão de cada
-  classe. O contrato de implementação (`docs/arquitetura.md`) ainda será escrito: até lá, desenho novo
-  é proposto ao responsável antes do código.
+  classe. O contrato de implementação (`docs/arquitetura.md`) vale para todo código novo ou refatorado;
+  mudança nele pede novo acordo com o responsável.
 - **Tela**: `fx:controller` com `initialize()`; `fx:id` em camelCase. Os existentes misturam prefixo
   (`btnZoomIn`, `chkSelectAll`) e sufixo (`statusLabel`, `urlField`): siga o estilo da tela em que
   estiver mexendo. Componente JavaFX só se altera na thread da interface (`Platform.runLater`).
@@ -169,6 +172,9 @@ O limite de uso é do responsável e tem de durar a semana. Valem inteiras as re
 ## Documentação
 
 Compilar, testar e gerar os instaladores: `docs/guias/build.md`.
+
+Forma do código novo ou refatorado: o contrato de implementação, `docs/arquitetura.md`. O que o programa
+diz ao usuário: `docs/specs/ux/mensagens.md` (`UX-MSG`), a ler antes de mexer em mensagem de tela.
 
 Specs em `docs/specs/<dominio>/<capacidade>.md`. Leia `docs/specs/README.md` (cabeçalho, marcadores, IDs,
 fluxo, ligação com os testes, checagem, varredura de segurança, publicação) antes de criar ou alterar uma

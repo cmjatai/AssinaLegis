@@ -6,7 +6,8 @@ description: Conduz uma funcionalidade nova do AssinaLegis da spec ao código. E
 # Funcionalidade nova: da spec ao código
 
 A spec vem antes do código. Ela nasce com regras `[desejado]`, passa a `[acordado]` com decisão
-humana e termina `[implementado]`, com teste para cada regra.
+humana e termina `[implementado]`, com teste para cada regra. A regra que só repete decisão do
+responsável já registrada nasce `[acordado]` (passo 3).
 
 Antes de começar, leia `docs/specs/README.md`: cabeçalho, marcadores, IDs, evidência, fluxo, ligação
 com os testes, varredura de segurança, severidade e publicação valem aqui.
@@ -25,32 +26,19 @@ com os testes, varredura de segurança, severidade e publicação valem aqui.
 
 ## Onde fica cada regra
 
-Concentre ao máximo a regra numa classe de caso de uso, que não conhece a tela. As demais peças
-fazem só o essencial do seu propósito.
+Antes de desenhar, leia, nesta ordem:
 
-| Peça | Faz | Não faz |
-| --- | --- | --- |
-| Caso de uso | A regra: ordem dos passos, decisões por estado, validações, o que acontece em cada erro. Devolve resultado ou erro tipado | Tocar em componente JavaFX, abrir diálogo, ler preferências, rede ou arquivo por conta própria |
-| Domínio (records e objetos de valor) | Dados e a integridade do próprio objeto | Acesso a rede, arquivo ou tela |
-| Porta e adaptador (servidor, certificado, token, PDF, configuração) | Falar com o mundo de fora atrás de uma interface; traduzir o erro de fora em erro tipado | Decidir regra |
-| Controller JavaFX | Ler a tela, chamar o caso de uso fora da thread da interface, mostrar o resultado e a mensagem | Decidir regra, montar requisição, escolher certificado, assinar |
-| FXML e CSS | Apresentação | Regra |
-| Script de instalação | Os passos da instalação | Regra do programa |
+1. `docs/arquitetura.md`, o contrato de implementação: onde mora cada coisa no código e com que forma;
+2. em capacidade de tela, `docs/specs/ux/mensagens.md` (`UX-MSG`): o que o programa diz ao usuário.
 
-Consequências:
+O que é do processo da spec:
 
-- Todo ponto de entrada chama o **mesmo** caso de uso, para que a regra valha em todos.
-- As evidências das regras na spec apontam para o caso de uso. O ponto de entrada aparece no fluxo.
-- As regras são testadas direto no caso de uso, sem JavaFX, com dublês das portas. Por ponto de
-  entrada, basta o teste de que ele delega ao caso de uso e mostra o que o caso de uso devolveu.
-- Cada classe recebe as colaboradoras pelo construtor, e o desenho diz o padrão de projeto de cada
-  uma. Segredo (PIN, senha, token) trafega em `char[]` e é limpo ao fim do uso.
-- Toda saída do fluxo tem a sua mensagem na spec: o que houve e o que o usuário pode fazer. O texto
-  técnico do erro vai para o log, nunca sozinho para a tela.
-
-O contrato de implementação (`docs/arquitetura.md`) ainda não foi escrito. Enquanto não existir, o
-pacote, o nome e o padrão de cada classe nova são propostos no `Escopo` da spec e acordados com o
-responsável antes do código. Quando existir, ele vale no lugar desta tabela.
+- No `Escopo`, diga o pacote, o nome e o padrão de projeto de cada classe nova. O que o contrato diz que
+  pede acordo é dúvida, antes do código.
+- As evidências das regras apontam para o caso de uso. O ponto de entrada aparece no fluxo.
+- Por ponto de entrada, basta o teste de que ele delega ao caso de uso e mostra o que o caso de uso
+  devolveu.
+- FXML, CSS e script de instalação não guardam regra do programa.
 
 ## Processo
 
@@ -95,6 +83,10 @@ só as que quer mudar. Registre a decisão na spec e só mude uma regra para `[a
 confirmação explícita dele. Pare antes de implementar enquanto houver dúvida que afete a
 implementação.
 
+Correção já decidida: a decisão do responsável já registrada vale como confirmação. A regra que só a
+repete entra direto como `[acordado]`, sem nova pergunta. O que passar do que foi decidido é dúvida
+nova, e segue o parágrafo acima.
+
 ### 4. Implementação
 
 1. Escreva primeiro os testes dos requisitos de segurança.
@@ -103,7 +95,8 @@ implementação.
 3. Implemente o caso de uso, depois os adaptadores, depois o controller fino.
 4. Ligue cada teste à regra com `@Tag("<ID>")`.
 5. Teste pelos degraus do `CLAUDE.md` ("Até onde testar"): durante a edição, só o teste da regra em
-   mãos (`mvn -q test -Dgroups=<ID>`); no fim da parte, a suíte, uma vez.
+   mãos (`mvn -q test -Dgroups=<ID>`) e o do contrato (`mvn -q test -Dtest=ArquiteturaTest`); no fim
+   da parte, a suíte, uma vez.
 6. Acrescente em `## Próxima versão` do `CHANGELOG.md`, se ele já existir, o que mudou para quem usa
    o programa.
 
