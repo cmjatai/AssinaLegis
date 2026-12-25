@@ -234,18 +234,21 @@ Sem achados, escreva em `Riscos de segurança` "Nenhum risco encontrado nos iten
 O repositório é público, e o programa está instalado em máquinas que não atualizamos. Uma spec com
 risco em aberto é, ela mesma, uma exposição, e continua sendo até o usuário instalar a correção:
 
-- Escreva-a num branch local `<dominio>-<capacidade>`, faça commits só nele e nunca faça push, PR nem
-  merge. O que vale para a entrada `-SEG-` vale para a regra `[observado]` que descreve o mesmo
-  comportamento: as duas ficam no branch. Avise o responsável de que a spec só pode ir para o `main`
+- Escreva-a num branch próprio, `<dominio>-<capacidade>`, e faça commits só nele. O branch nunca vai ao
+  repositório público, por push, PR nem merge: só ao repositório interno, que é privado (remoto
+  `interno`), e quem envia é o responsável. O que vale para a entrada `-SEG-` vale para a regra
+  `[observado]` que descreve o mesmo comportamento: as duas ficam no branch. Avise o responsável de que a spec só pode ir para o `main`
   junto com a correção.
 - Não descreva o risco em mensagem de commit, issue, PR, `CHANGELOG.md`, `CLAUDE.md` nem `README.md`.
 - Não transcreva valores de segredo, tokens, dados pessoais reais nem passo a passo pronto. Descreva o
   vetor em uma frase.
 - Ao confirmar um risco Crítico, avise o responsável imediatamente, sem esperar o fim da spec.
-- Branch local não tem cópia fora da máquina: diga isso ao responsável, que decide a cópia de segurança.
+- Branch novo se aponta para o repositório interno com `git config branch.<branch>.pushRemote interno`.
+  Até o responsável enviá-lo, ele não tem cópia fora da máquina: diga isso a ele.
 - O registro do risco não chega ao `main`, nem depois de sanado. Antes de o branch entrar, apague a
   entrada `-SEG-` e a dúvida ligada a ela, e descreva o comportamento corrigido como regra comum
-  `[implementado]`, sem citar a falha anterior. A mensagem do commit e a entrada do `CHANGELOG.md`
+  `[implementado]`, sem citar a falha anterior. O histórico do branch também não vai: a entrada no `main`
+  é num commit só (`git merge --squash`). A mensagem do commit e a entrada do `CHANGELOG.md`
   também descrevem a regra nova, não a falha.
 - O teste que cobre a correção também vai para o `main`. Dê a ele nome, comentários e mensagens de
   assert neutros, que descrevam o comportamento esperado e não o ataque. Por exemplo,

@@ -1,6 +1,6 @@
 ---
 name: lote-assinalegis
-description: Executa em sequência um intervalo de cartões já recortados do plano do AssinaLegis (~/.claude/plans/assinalegis/cartoes-al<N>.md), com um agente por cartão e um branch por cartão. A sessão é gerente, confere cada entrega por código, commita no branch do cartão e diz qual branch pode receber push. Use quando o usuário pedir "lote al2-02 a al2-04 em assinalegis", "rode em lote os cartões X a Y", "execução em lote", "lote sequencial" ou "orquestre os cartões". Não use para um cartão só ("al2-01 do al-2 em assinalegis" é feito na própria sessão), para recortar cartões, nem para agentes em paralelo.
+description: Executa em sequência um intervalo de cartões já recortados do plano do AssinaLegis (~/.claude/plans/assinalegis/cartoes-al<N>.md), com um agente por cartão e um branch por cartão. A sessão é gerente, confere cada entrega por código, commita no branch do cartão e diz qual branch pode ir ao repositório público e qual só ao interno. Use quando o usuário pedir "lote al2-02 a al2-04 em assinalegis", "rode em lote os cartões X a Y", "execução em lote", "lote sequencial" ou "orquestre os cartões". Não use para um cartão só ("al2-01 do al-2 em assinalegis" é feito na própria sessão), para recortar cartões, nem para agentes em paralelo.
 ---
 
 # Lote de cartões do AssinaLegis
@@ -11,9 +11,10 @@ antes de começar. Se algo aqui divergir delas, valem elas.
 
 O que este lote tem de próprio:
 
-- **Um branch por cartão**, criado do `main`, porque a spec com risco não pode sair da máquina e a sem
-  risco pode ir ao `main` sozinha.
-- **O repositório é público.** Nada recebe push daqui. Mensagem de commit não diz que há risco, nem qual.
+- **Um branch por cartão**, criado do `main`, porque a spec com risco não pode ir ao
+  repositório público, só ao interno, e a sem risco pode ir ao `main` sozinha.
+- **O repositório é público.** O lote não faz push, nem ao público nem ao interno (remoto `interno`, privado):
+  quem envia é o responsável. Mensagem de commit não diz que há risco, nem qual.
 - **O pedido do lote é o pedido de commit**, só para os cartões do intervalo e só no branch de cada um. O
   "pare antes do commit" e o "um cartão por sessão, nenhum agente" dos cartões valem fora do lote.
 
@@ -59,7 +60,8 @@ O que este lote tem de próprio:
    - o Estado do cartão em "feito" e o parágrafo dele em "O que cada cartão deixou", sem descrever risco.
 5. **Decida a publicação** da spec. O conferidor diz `PUSH NÃO` quando há `-SEG-`. Quando ele diz "a
    decidir", leia as seções `Regras` e `Dúvidas`: regra ou dúvida que descreve um comportamento explorável
-   também prende o branch na máquina, mesmo sem entrada `-SEG-`. Na dúvida, é local.
+   também impede o envio ao público, mesmo sem entrada `-SEG-`. Na dúvida, só ao interno. `PUSH NÃO` quer
+   dizer "não ao público": aponte o branch com `git config branch.<branch>.pushRemote interno`.
 6. **Devolva o que faltou** ao mesmo agente (SendMessage), com até 6 chamadas e resposta curta. Correção de
    forma, faça você e anote.
 7. **Commite** no branch do cartão, só os arquivos dele, pelo nome. Mensagem neutra, no estilo do `git log`,
@@ -83,10 +85,10 @@ Ao parar no meio de um cartão, o trabalho fica gravado no branch dele, sem comm
 ## 4. Relato ao parar
 
 1. **Riscos Críticos e Altos**, por spec: só o ID, a severidade e a dúvida que pede a decisão.
-2. **Por cartão**, em tabela: Cartão | Branch | Commit | Regras | Dúvidas | Pode receber push? | Modelo que
-   rodou | Tokens | O que precisei fazer. Abaixo, o total de tokens por modelo.
-3. **Branches só locais**: a lista, com o aviso de que não têm cópia fora desta máquina. Oferecer a cópia,
-   sem fazê-la.
+2. **Por cartão**, em tabela: Cartão | Branch | Commit | Regras | Dúvidas | Destino (público ou só
+   interno) | Modelo que rodou | Tokens | O que precisei fazer. Abaixo, o total de tokens por modelo.
+3. **Branches a enviar ao interno**: a lista, com o aviso de que ainda não têm cópia fora desta máquina, e o
+   comando pronto para o responsável rodar: `git push interno <branches>`.
 4. **Acordos pendentes**: um por spec, na ordem sugerida. São diálogo, no branch de cada uma.
 5. **Próximo cartão**, com o modelo. Se parou por dúvida, a dúvida e a sua recomendação.
 
