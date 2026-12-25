@@ -81,7 +81,7 @@ O limite de uso é do responsável e tem de durar a semana. Valem inteiras as re
 | `src/test/java/br/leg/go/jatai/assinalegis/specs/` | A checagem das specs (`SpecsCheckTest`), só de teste |
 | `packaging/linux/` | `postinst` e `prerm` do `.deb` |
 | `docs/specs/` | Specs: as regras do sistema |
-| `.claude/skills/` | Skills `spec-legado` e `spec-nova` |
+| `.claude/skills/` | Skills `spec-legado`, `spec-nova` e `lote-assinalegis` |
 | `dist/`, `target/` | Saída do build, fora do git |
 
 ## Convenções
@@ -170,7 +170,8 @@ O limite de uso é do responsável e tem de durar a semana. Valem inteiras as re
 
 Specs em `docs/specs/<dominio>/<capacidade>.md`. Leia `docs/specs/README.md` (cabeçalho, marcadores, IDs,
 fluxo, ligação com os testes, checagem, varredura de segurança, publicação) antes de criar ou alterar uma
-spec. Skills: `spec-legado` para comportamento existente, `spec-nova` para funcionalidade nova.
+spec. Skills: `spec-legado` para comportamento existente, `spec-nova` para funcionalidade nova,
+`lote-assinalegis` para rodar vários cartões em sequência, um branch por cartão.
 
 O plano, os cartões e os levantamentos ficam fora do repositório, em `~/.claude/plans/assinalegis/`
 (`LEIA-ME.md` é o índice).
