@@ -1,9 +1,10 @@
 # Infra: versionamento
 
 Status: acordado e implementado (regras e dúvidas confirmadas em 2026-12-25; implementadas as marcadas)
-Última verificação: 2026-12-25 (commit `9d206a2`)
-Código principal: `pom.xml`, `CHANGELOG.md`; `.github/workflows/ci.yml` a criar
-Testes: `src/test/java/br/leg/go/jatai/assinalegis/VersaoTest.java`
+Última verificação: 2026-12-25 (commit `0845a04`)
+Código principal: `pom.xml`, `CHANGELOG.md`, `.github/workflows/ci.yml`
+Testes: `src/test/java/br/leg/go/jatai/assinalegis/VersaoTest.java`,
+`src/test/java/br/leg/go/jatai/assinalegis/CiWorkflowTest.java`
 Quando ler: Antes de mexer na versão do `pom.xml`, no CI ou no `CHANGELOG.md`, e ao decidir gerar instalador.
 
 ## Escopo
@@ -55,12 +56,15 @@ estava escrita em três lugares do `pom.xml`.
 
 ### CI
 
-- INF-VER-030 [acordado] O CI roda `mvn -B verify`, em Linux, com o JDK da versão do projeto, a cada
-  push no `main` e a cada PR para o `main`. Evidência: a criar.
-- INF-VER-031 [acordado] No push no `main`, depois de o `verify` passar, o CI cria a tag `v<versão>`
+- INF-VER-030 [implementado] O CI roda `mvn -B verify`, em Linux, com o JDK da versão do projeto, a cada
+  push no `main` e a cada PR para o `main`. Evidência:
+  `.github/workflows/ci.yml:5`, `.github/workflows/ci.yml:28`, `.github/workflows/ci.yml:30`.
+- INF-VER-031 [implementado] No push no `main`, depois de o `verify` passar, o CI cria a tag `v<versão>`
   no commit que entrou, se ela ainda não existe. Com a versão parada, a tag já existe e nada é criado.
-  Evidência: a criar.
-- INF-VER-032 [acordado] O CI não gera nem publica instalador. Evidência: a criar.
+  Evidência:
+  `.github/workflows/ci.yml:33`, `.github/workflows/ci.yml:34`, `.github/workflows/ci.yml:43`.
+- INF-VER-032 [implementado] O CI não gera nem publica instalador. Evidência:
+  `.github/workflows/ci.yml:30`.
 
 ### Instalador
 
@@ -77,14 +81,16 @@ estava escrita em três lugares do `pom.xml`.
 
 ## Requisitos de segurança
 
-- INF-VER-050 [acordado] O workflow do CI tem permissão só de leitura no repositório; apenas o job que
+- INF-VER-050 [implementado] O workflow do CI tem permissão só de leitura no repositório; apenas o job que
   cria a tag tem permissão de escrita, e ele só roda em push no `main`. Item da varredura: 7.
-  Evidência: a criar.
-- INF-VER-051 [acordado] O CI usa o gatilho `pull_request`, nunca `pull_request_target`: código de PR
-  vindo de fork não roda com permissão de escrita nem com segredo. Item da varredura: 7. Evidência: a
-  criar.
-- INF-VER-052 [acordado] O CI não usa segredo além do `GITHUB_TOKEN` da própria execução. Item da
-  varredura: 7. Evidência: a criar.
+  Evidência:
+  `.github/workflows/ci.yml:12`, `.github/workflows/ci.yml:37`.
+- INF-VER-051 [implementado] O CI usa o gatilho `pull_request`, nunca `pull_request_target`: código de PR
+  vindo de fork não roda com permissão de escrita nem com segredo. Item da varredura: 7. Evidência:
+  `.github/workflows/ci.yml:8`.
+- INF-VER-052 [implementado] O CI não usa segredo além do `GITHUB_TOKEN` da própria execução. Item da
+  varredura: 7. Evidência:
+  `.github/workflows/ci.yml:47`.
 
 ## Dúvidas
 

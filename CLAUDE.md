@@ -16,7 +16,7 @@ O repositório é **público** (`cmjatai/AssinaLegis`). A produção é o branch
 ## Comandos
 
 ```bash
-mvn -B test                                   # a suíte inteira: 98 testes, cerca de 17 s
+mvn -B test                                   # a suíte inteira: 107 testes, cerca de 17 s
 mvn -q test -Dtest=AssinaturaServiceTest      # uma classe de teste
 mvn -q test -Dtest='ApiServiceTest#nomeDoTeste'   # um teste
 mvn -q test -Dgroups=<ID>                     # os testes ligados a uma regra de spec (@Tag)
@@ -117,6 +117,8 @@ O limite de uso é do responsável e tem de durar a semana. Valem inteiras as re
 - A versão só muda quando o responsável decide gerar o instalador (`.deb` e `.msi`), e por enquanto
   avança a terceira casa (1.2.0, 1.2.1, 1.2.2...). Branch levado ao `main` não muda a versão. As regras
   estão em `docs/specs/infra/versionamento.md`.
+- O CI (`.github/workflows/ci.yml`) roda `mvn -B verify` a cada PR e push no `main`; no push, cria a tag
+  `v<versão>` se ela ainda não existe. Não gera nem publica instalador.
 - Gerar não é publicar: o instalador só é publicado pelo responsável, depois da validação manual com
   certificado A1 e com token A3.
 
@@ -178,6 +180,6 @@ O plano, os cartões e os levantamentos ficam fora do repositório, em `~/.claud
 
 - As skills `spec-legado` e `spec-nova` vieram do PortalCMJ e ainda falam de Django: valem depois de
   adequadas.
-- A checagem das specs (`SpecsCheckTest`) e o CI ainda não existem.
-- O `README.md` e `.github/` trazem as instruções escritas para o Copilot: são pista, não regra, e serão
-  apagadas quando as specs de legado estiverem escritas.
+- A checagem das specs (`SpecsCheckTest`) ainda não existe.
+- O `README.md`, `.github/copilot-instructions.md` e `.github/instructions/` trazem as instruções escritas
+  para o Copilot: são pista, não regra, e serão apagadas quando as specs de legado estiverem escritas.
