@@ -112,6 +112,9 @@ cuidou disso.
 
 O que depender de arquivo fora da lista vai para "o que não foi conferido".
 
+<cartão de spec: Antes de escrever que algo "só" acontece num caso, ou "nunca" acontece, procure com `grep -rn` em
+`src/main/java` quem chama o método, inclusive construtores, e leia o trecho de cada chamada, mesmo fora das faixas.>
+
 ## O que fazer
 
 <pergunta, entrega e condição de parada do cartão>. A entrega é `<caminho>`<, mais a linha dela no índice de
