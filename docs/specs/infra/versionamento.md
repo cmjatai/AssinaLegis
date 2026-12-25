@@ -1,0 +1,110 @@
+# Infra: versionamento
+
+Status: acordado (regras e dúvidas confirmadas pelo responsável em 2026-12-25; nada implementado ainda)
+Última verificação: 2026-12-25 (commit `98e853f`)
+Código principal: `pom.xml`; `.github/workflows/ci.yml` e `CHANGELOG.md` a criar
+Testes: a criar
+Quando ler: Antes de mexer na versão do `pom.xml`, no CI ou no `CHANGELOG.md`, e ao decidir gerar instalador.
+
+## Escopo
+
+Quando a versão do AssinaLegis avança, onde ela mora, o que o CI confere e marca, e o que separa gerar
+um instalador de publicá-lo.
+
+Ponto de partida: a versão publicada é a 1.2.0 (tag `v1.2.0`), não há CI, e a versão está escrita em
+três lugares do `pom.xml`.
+
+## Regras
+
+### Versão
+
+- INF-VER-001 [acordado] A versão só muda quando o responsável decide gerar o instalador (`.deb` e
+  `.msi`). Branch levado ao `main` não muda a versão. Evidência: a criar.
+- INF-VER-002 [acordado] Por enquanto a versão avança só na terceira casa, de um em um: depois da 1.2.0
+  vem a 1.2.1, depois a 1.2.2, e assim por diante. Evidência: a criar.
+- INF-VER-003 [acordado] A terceira casa não zera nem tem teto (depois da 1.2.9 vem a 1.2.10). A
+  primeira e a segunda casa só mudam por decisão do responsável. Evidência: a criar.
+- INF-VER-004 [acordado] A versão mora só no `<version>` do `pom.xml`, com três números e sem sufixo
+  (`-SNAPSHOT` não é usado: o `jpackage` só aceita números). Evidência: a criar.
+- INF-VER-005 [acordado] Todo outro lugar que mostra a versão a lê de `${project.version}`: o
+  `appVersion` dos perfis `deb` e `windows` e o `app.version` do `application.properties`. Evidência:
+  `src/main/resources/application.properties:2`; nos perfis, a criar.
+- INF-VER-006 [acordado] Entre um instalador e o seguinte, o `main` leva o número do último instalador
+  gerado. Decisão: D2. Evidência: a criar.
+- INF-VER-007 [acordado] O avanço é um commit próprio no `main`, que só muda a versão e o
+  `CHANGELOG.md`, feito com `mvn versions:set -DnewVersion=<versão> -DgenerateBackupPoms=false`.
+  Evidência: a criar.
+
+### Registro de mudanças
+
+- INF-VER-010 [acordado] O `CHANGELOG.md` começa pela seção `## Próxima versão`. Cada branch que entra
+  no `main` acrescenta ali o que mudou, em linguagem de quem usa o programa. Evidência: a criar.
+- INF-VER-011 [acordado] No commit do avanço, a seção `## Próxima versão` vira `## <versão>
+  (AAAA-MM-DD)` e uma nova `## Próxima versão`, vazia, entra acima dela. Evidência: a criar.
+- INF-VER-012 [acordado] Um teste falha quando a versão do `pom.xml` não é a da primeira seção
+  numerada do `CHANGELOG.md`. Evidência: a criar.
+
+### Entrada no `main`
+
+- INF-VER-020 [acordado] O branch entra no `main` como um commit só (squash). Decisão: D1. Evidência: a
+  criar.
+- INF-VER-021 [acordado] Antes de entrar, a suíte (`mvn -B test`) passa no branch já atualizado com o
+  `main`. Evidência: a criar.
+
+### CI
+
+- INF-VER-030 [acordado] O CI roda `mvn -B verify`, em Linux, com o JDK da versão do projeto, a cada
+  push no `main` e a cada PR para o `main`. Evidência: a criar.
+- INF-VER-031 [acordado] No push no `main`, depois de o `verify` passar, o CI cria a tag `v<versão>`
+  no commit que entrou, se ela ainda não existe. Com a versão parada, a tag já existe e nada é criado.
+  Evidência: a criar.
+- INF-VER-032 [acordado] O CI não gera nem publica instalador. Evidência: a criar.
+
+### Instalador
+
+- INF-VER-040 [acordado] O instalador é gerado a partir do commit da tag, com a árvore limpa.
+  Evidência: a criar.
+- INF-VER-041 [acordado] Nenhum instalador é publicado sem validação manual de uma assinatura com
+  certificado A1 e de duas assinaturas seguidas com token A3, no `.deb` e no `.msi` gerados para
+  aquela versão. Evidência: a criar.
+- INF-VER-042 [acordado] Instalador que não passa na validação não é publicado, e o número dele não é
+  reaproveitado: a correção sai com o número seguinte. O publicado pode saltar números. Evidência: a
+  criar.
+- INF-VER-043 [acordado] Correção urgente do instalador publicado sai de um branch aberto na tag dele,
+  recebe o próximo número livre e entra também no `main`. Decisão: D3. Evidência: a criar.
+
+## Requisitos de segurança
+
+- INF-VER-050 [acordado] O workflow do CI tem permissão só de leitura no repositório; apenas o job que
+  cria a tag tem permissão de escrita, e ele só roda em push no `main`. Item da varredura: 7.
+  Evidência: a criar.
+- INF-VER-051 [acordado] O CI usa o gatilho `pull_request`, nunca `pull_request_target`: código de PR
+  vindo de fork não roda com permissão de escrita nem com segredo. Item da varredura: 7. Evidência: a
+  criar.
+- INF-VER-052 [acordado] O CI não usa segredo além do `GITHUB_TOKEN` da própria execução. Item da
+  varredura: 7. Evidência: a criar.
+
+## Dúvidas
+
+- D1. Como o branch entra no `main`. Opções: squash, que deixa um commit por branch e o histórico do
+  `main` legível (recomendado, é o que se faz no PortalCMJ); ou merge comum, que guarda os commits do
+  branch. Decisão: squash (2026-12-25).
+- D2. Que número o `main` leva entre dois instaladores. Opções: o do último instalador gerado, sem
+  mexer no `pom.xml` (recomendado: é o mais simples e não toca nos perfis `deb` e `windows`); ou o do
+  próximo com `-SNAPSHOT`, que distingue o programa em desenvolvimento do publicado, mas obriga a tirar
+  o sufixo para o `jpackage`. Consequência da recomendação: um programa rodado do `main` mostra o número
+  do último instalador, mesmo já sendo diferente dele. Decisão: o número do último instalador
+  gerado, sem `-SNAPSHOT` (2026-12-25).
+- D3. Correção urgente enquanto o `main` está à frente do instalador publicado. Recomendação: a regra
+  INF-VER-043. A alternativa é publicar a correção só depois de validar tudo o que o `main` acumulou,
+  o que atrasa a correção. Decisão: a recomendação (2026-12-25).
+- D4. Versão das actions do GitHub no workflow. Opções: fixar pela versão maior (`@v4`), mais simples
+  de manter (recomendado para começar); ou fixar pelo hash do commit, que protege contra troca do
+  código da action, ao custo de atualizar à mão. Decisão: versão maior (2026-12-25).
+
+## Fora do escopo
+
+- Instaladores gerados pelo CI e release automática no GitHub.
+- Assinatura do instalador e forma de o usuário conferir a origem dele.
+- Atualização automática de dependências.
+- A versão do Java e das dependências (tratada na spec `infra/empacotamento.md`, a escrever).
