@@ -42,19 +42,17 @@ de segurança, severidade e regras de publicação valem aqui sem exceção.
    com certificado gerado na hora (como em `AssinaturaServiceTest`) e cliente HTTP de mentira, apagado
    antes do fim e nunca commitado.
 8. Procure testes existentes e registre se a regra está coberta.
-9. Use a instrução do Copilot do assunto (`.github/instructions/`), enquanto existir, como pista do que
-   procurar. Ela nunca é evidência: o que ela diz e o código não faz vira dúvida.
-10. Capacidade que fala com o servidor: confira cada rota, parâmetro e campo no PortalCMJ, pelo
+9. Capacidade que fala com o servidor: confira cada rota, parâmetro e campo no PortalCMJ, pelo
     levantamento `~/.claude/plans/assinalegis/levantamento/compat-cmj.md`. O que o cliente usa e o
     servidor não tem, ou faz de outro modo, é regra ou dúvida da spec.
-11. Escreva a spec, ponha a linha dela no índice do `README.md` e confira se toda evidência citada
+10. Escreva a spec, ponha a linha dela no índice do `README.md` e confira se toda evidência citada
     continua correta: no Java ela cita o símbolo (`caminho/Arquivo.java::Classe.metodo`); nos demais
     arquivos, a linha (`caminho/arquivo.fxml:12`).
-12. Rode `mvn -q test -Dtest=SpecsCheckTest` e resolva todos os achados. A spec só está pronta sem
+11. Rode `mvn -q test -Dtest=SpecsCheckTest` e resolva todos os achados. A spec só está pronta sem
     achados.
 
-Spec com risco segue a seção `Publicação` do `README.md`: branch local, sem push, aviso imediato de
-risco Crítico. Isso vale também para quem escrever o teste da correção: esta skill não altera testes.
+Spec com risco segue a seção `Publicação` do `README.md`: nunca ao repositório público, só ao interno (remoto
+`interno`), enviado pelo responsável, com aviso imediato de risco Crítico. Isso vale também para quem escrever o teste da correção: esta skill não altera testes.
 
 ## Com ultracode
 

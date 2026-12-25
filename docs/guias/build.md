@@ -1,0 +1,65 @@
+# Compilar, testar e gerar os instaladores
+
+## Requisitos
+
+- JDK 21 ou mais novo e Maven 3.9 ou mais novo. O build recusa versões anteriores.
+- Para o `.deb`: `dpkg-deb` e `fakeroot`, no Linux.
+- Para o `.msi`: Windows com o WiX Toolset.
+
+## Rodar
+
+```bash
+mvn javafx:run                               # abre o aplicativo
+mvn javafx:run -Dapp.debug.mode=true         # com o modo debug
+```
+
+## Testar
+
+```bash
+mvn -B test                                  # a suíte inteira
+mvn -q test -Dtest=AssinaturaServiceTest     # uma classe de teste
+mvn -q test -Dtest=SpecsCheckTest            # a checagem das specs
+```
+
+Os testes de tela se pulam quando não há tela (`DISPLAY`), e alguns testes de token se pulam conforme haja
+ou não biblioteca PKCS#11 instalada: pulado não é falha.
+
+## Empacotar
+
+**Os três comandos abaixo gravam em `dist/`** e sobrescrevem o que houver lá com o mesmo nome. `dist/`
+guarda os instaladores publicados: para um build de conferência, copie o projeto para uma pasta fora do
+repositório e rode nela.
+
+```bash
+mvn -B clean package                         # JARs em target/ e o uber-JAR em dist/
+mvn -B clean package -Pdeb                   # instalador .deb (Linux)
+mvn -B clean package -Pwindows               # instalador .msi (Windows)
+```
+
+| Comando | Arquivo em `dist/` |
+| --- | --- |
+| `package` | `assinalegis-<versão>.jar` |
+| `-Pdeb` | `assinalegis_<versão>_amd64.deb` |
+| `-Pwindows` | `AssinaLegis-<versão>.msi` |
+
+Build de conferência do `.deb`, fora do repositório (apague a pasta no fim):
+
+```bash
+rsync -a --exclude target --exclude dist --exclude .git ./ <pasta temporária>/
+mvn -B -f <pasta temporária>/pom.xml clean package -Pdeb
+```
+
+Para conferir uma mudança no `pom.xml`, veja o pom que vale com `mvn help:effective-pom -Pdeb`.
+
+O instalador embute a runtime do JDK que o gerou: a versão do Java entregue ao usuário é a da máquina de
+build. O `.msi` não se gera nem se confere no Linux.
+
+## Dependências
+
+Dependência nova pede `requires` em `src/main/java/module-info.java`.
+
+## Versão e publicação
+
+Quando a versão muda, e como, está em [`docs/specs/infra/versionamento.md`](../specs/infra/versionamento.md).
+Gerar um instalador não é publicá-lo: a publicação é do responsável, depois da validação manual com
+certificado A1 e com token A3.
