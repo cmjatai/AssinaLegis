@@ -124,8 +124,13 @@ public sealed interface Falha {
   impediram o trabalho.
   O que falha antes do primeiro item, como abrir o certificado, é exceção: nada foi feito, e a `ui` pode pedir de novo.
 - **Parar ou seguir o lote** é propriedade da `Falha`, lida pelo caso de uso; a tela não decide. Falha de PIN, chave ou
-  token, sessão vencida e falta de conexão param. A de um documento, inclusive a demora ou a recusa do servidor só
-  nele, não para. Cada falha tem uma resposta só, a mesma em todo o programa.
+  token, credencial errada, sessão vencida, falta de conexão e pedidos demais ao servidor (429) param. A de um
+  documento, inclusive a demora, a recusa ou o defeito do servidor (5xx) só nele, não para. Cada falha tem uma resposta
+  só, a mesma em todo o programa.
+- **Nomes fixados**, porque atravessam telas: param `SemConexao`, `PedidosDemais`, `SessaoVencida`,
+  `CredencialIncorreta` (servidor), `SenhaDoCertificadoIncorreta` (A1), `PinIncorreto`, `PinBloqueado` e `PinVencido`;
+  não param `ServidorDemorou`, `ServidorRecusou`, `PdfIlegivel`, `FaltaDeMemoria` e `Inesperada`. Os de chave e de token
+  são da spec do certificado, e o texto de cada uma está em `docs/specs/ux/mensagens.md`.
 - **Falha de PIN nunca é tentada de novo pelo programa**, nem com outro driver. Só o usuário recomeça.
 - **`aplicacao.Tentativa`** envolve cada item do lote e cada operação só. É o único lugar que captura
   `OutOfMemoryError`, que vira `FaltaDeMemoria`, e `RuntimeException`, que vira `Inesperada`. Nenhuma das duas para o
