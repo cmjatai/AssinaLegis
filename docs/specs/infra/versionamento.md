@@ -29,7 +29,7 @@ estava escrita em três lugares do `pom.xml`.
   (`-SNAPSHOT` não é usado: o `jpackage` só aceita números). Evidência: `pom.xml:9`.
 - INF-VER-005 [implementado] Todo outro lugar que mostra a versão a lê de `${project.version}`: o
   `appVersion` dos perfis `deb` e `windows` e o `app.version` do `application.properties`. Evidência:
-  `src/main/resources/application.properties:2`, `pom.xml:275`, `pom.xml:318`.
+  `src/main/resources/application.properties:2`, `pom.xml:303`, `pom.xml:346`.
 - INF-VER-006 [acordado] Entre um instalador e o seguinte, o `main` leva o número do último instalador
   gerado. Decisão: D2. Evidência: a criar.
 - INF-VER-007 [acordado] O avanço é um commit próprio no `main`, que só muda a versão e o
