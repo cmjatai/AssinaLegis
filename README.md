@@ -4,14 +4,14 @@
   <img src="src/main/resources/icon.png" alt="AssinaLegis" width="256"/>
 </p>
 
-> Aplicativo desktop para **assinatura digital de documentos PDF** segundo o padrão ICP-Brasil, desenvolvido pela [Câmara Municipal de Jataí-GO](https://www.jatai.go.leg.br) para o [SAPL/Interlegis](https://github.com/interlegis/sapl), para o Brasil.
+> Aplicativo desktop para **assinatura digital de documentos PDF** segundo o padrão ICP-Brasil, desenvolvido pela [Câmara Municipal de Jataí-GO](https://www.jatai.go.leg.br) para uso com o PortalCMJ, o portal da Câmara.
 
 ![Java](https://img.shields.io/badge/Java-21-blue?logo=openjdk)
 ![JavaFX](https://img.shields.io/badge/JavaFX-21-orange)
 ![Maven](https://img.shields.io/badge/build-Maven-red?logo=apachemaven)
 ![License](https://img.shields.io/badge/license-GPL--3.0-green)
 
-O AssinaLegis permite ao servidor público visualizar e assinar documentos PDF com certificado A1 (arquivo PFX/P12) ou A3 (token/smartcard) em dois fluxos complementares: no modo **M1 (SAPL/API)**, os documentos são carregados da API e enviados automaticamente após a assinatura; no modo **M2 (Local)**, os arquivos PDF são carregados do computador, assinados por etapas e salvos em pasta local.
+O AssinaLegis permite ao servidor público visualizar e assinar documentos PDF com certificado A1 (arquivo PFX/P12) ou A3 (token/smartcard) em dois fluxos complementares: no modo **M1 (PortalCMJ)**, os documentos são carregados da API e enviados automaticamente após a assinatura; no modo **M2 (Local)**, os arquivos PDF são carregados do computador, assinados por etapas e salvos em pasta local.
 
 ---
 
@@ -53,7 +53,7 @@ Na primeira execução, acesse **Arquivo → Configurações** e preencha:
 
 | Campo | Descrição | Exemplo |
 |---|---|---|
-| **URL da API** | Endereço do backend Django | `https://sapl.jatai.go.leg.br` |
+| **URL da API** | Endereço do backend Django | `https://www.jatai.go.leg.br` |
 | **Token de Acesso** | Token DRF gerado na conta do usuário | `9944b09199c62bcf...` |
 | **Certificado Digital** | Caminho para o arquivo `.pfx` ou `.p12` (certificado A1) | `/home/usuario/cert.pfx` |
 | **Senha do Certificado** | Senha do arquivo PFX/P12 | — |
@@ -68,10 +68,10 @@ As configurações são salvas localmente de forma persistente (não é necessá
 
 O AssinaLegis possui dois modos de trabalho no visualizador de documentos:
 
-- **M1 (SAPL/API):** busca documentos diretamente da API, exibe a lista de proposições e permite enviar os PDFs assinados de volta ao backend.
+- **M1 (PortalCMJ):** busca documentos diretamente da API, exibe a lista de proposições e permite enviar os PDFs assinados de volta ao backend.
 - **M2 (Local):** trabalha com arquivos PDF locais, sem depender da API para carregar documentos, ideal para assinatura por etapas e processamento manual.
 
-### M1 (SAPL/API)
+### M1 (PortalCMJ)
 
 - Exibe botão de atualização da lista de documentos vindos da API.
 - Carrega itens do tipo proposição/documento remoto.
@@ -87,15 +87,15 @@ O AssinaLegis possui dois modos de trabalho no visualizador de documentos:
 
 ### Quando usar cada modo
 
-- Use **M1** quando o fluxo envolve documentos oficiais já disponíveis no SAPL e devolução automática para API.
+- Use **M1** quando o fluxo envolve documentos oficiais já disponíveis no PortalCMJ e devolução automática para API.
 - Use **M2** quando os arquivos já estão no computador e o objetivo é assinatura local com controle manual do lote.
 
 ### Passo a passo rápido
 
-#### Fluxo M1 (SAPL/API)
+#### Fluxo M1 (PortalCMJ)
 
 1. Acesse **Configurações** e preencha **URL da API** e **Token de Acesso**.
-2. Ative o modo **M1 (SAPL/API)**.
+2. Ative o modo **M1 (PortalCMJ)**.
 3. Clique em **Atualizar Lista** para carregar os documentos pendentes.
 4. Selecione os documentos, posicione a marcação de assinatura no preview e clique em **Assinar Todos Selecionados**.
 5. Clique em **Submeter Arquivos Assinados** para enviar os PDFs assinados para a API.

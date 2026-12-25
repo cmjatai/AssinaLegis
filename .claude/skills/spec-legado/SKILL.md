@@ -44,10 +44,9 @@ de segurança, severidade e regras de publicação valem aqui sem exceção.
 8. Procure testes existentes e registre se a regra está coberta.
 9. Use a instrução do Copilot do assunto (`.github/instructions/`), enquanto existir, como pista do que
    procurar. Ela nunca é evidência: o que ela diz e o código não faz vira dúvida.
-10. Capacidade que fala com o servidor: confira cada rota, parâmetro e campo nos dois servidores, pelos
-    levantamentos `~/.claude/plans/assinalegis/levantamento/compat-sapl.md` e `compat-cmj.md`. O que só
-    um deles tem, ou o que eles fazem de modo diferente, é regra ou dúvida da spec. Não altere nada em
-    `~/desenvolvimento/envs/sapl`.
+10. Capacidade que fala com o servidor: confira cada rota, parâmetro e campo no PortalCMJ, pelo
+    levantamento `~/.claude/plans/assinalegis/levantamento/compat-cmj.md`. O que o cliente usa e o
+    servidor não tem, ou faz de outro modo, é regra ou dúvida da spec.
 11. Escreva a spec, ponha a linha dela no índice do `README.md` e confira se toda evidência citada
     continua correta: no Java ela cita o símbolo (`caminho/Arquivo.java::Classe.metodo`); nos demais
     arquivos, a linha (`caminho/arquivo.fxml:12`).

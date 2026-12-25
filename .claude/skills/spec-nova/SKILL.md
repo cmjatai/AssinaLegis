@@ -20,9 +20,8 @@ com os testes, varredura de segurança, severidade e publicação valem aqui.
 - Siga o `CLAUDE.md`: branch próprio desde a primeira edição, inclusive a da spec; nenhum Singleton
   novo; dependência nova pede `requires` no `module-info.java`; o `pom.xml` e a versão do Java não
   mudam fora do cartão que trata disso; a versão do programa não muda.
-- O cliente só usa o que o PortalCMJ **e** o SAPL oferecem. Rota, parâmetro ou campo novo nasce
-  primeiro no PortalCMJ, com spec e teste lá: essa parte abre no cmj, não aqui. Nada se altera em
-  `~/desenvolvimento/envs/sapl`.
+- O cliente só usa o que o PortalCMJ oferece. Rota, parâmetro ou campo novo nasce primeiro no
+  PortalCMJ, com spec e teste lá: essa parte abre no cmj, não aqui.
 
 ## Onde fica cada regra
 
@@ -62,9 +61,9 @@ responsável antes do código. Quando existir, ele vale no lugar desta tabela.
 3. Localize o que será reaproveitado: classes de caso de uso, portas e adaptadores que já existem.
 4. Liste o legado que a funcionalidade toca. Comportamento legado sem spec que será alterado: rode a
    `spec-legado` só desse trecho, ou registre-o como dúvida.
-5. Se a funcionalidade fala com o servidor, diga que rotas, parâmetros e campos usa e confira se os
-   dois servidores os têm (`~/.claude/plans/assinalegis/levantamento/compat-sapl.md` e
-   `compat-cmj.md`). O que faltar em um deles é dúvida, antes de qualquer código.
+5. Se a funcionalidade fala com o servidor, diga que rotas, parâmetros e campos usa e confira se o
+   PortalCMJ os tem (`~/.claude/plans/assinalegis/levantamento/compat-cmj.md`). O que faltar é dúvida,
+   antes de qualquer código.
 
 ### 2. Spec `[desejado]`
 

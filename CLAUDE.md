@@ -7,8 +7,7 @@ SunPKCS11), com PDFBox e Bouncy Castle, em dois modos:
 - **M1**: busca as proposições do usuário num servidor legislativo, assina e devolve o PDF assinado;
 - **M2**: assina arquivos PDF locais.
 
-É cliente de dois servidores, e precisa continuar compatível com os dois: o **PortalCMJ**, que é nosso
-(`~/desenvolvimento/envs/cmj`), e o **SAPL**, que não é (`~/desenvolvimento/envs/sapl`, só leitura).
+É cliente de um servidor só, o **PortalCMJ**, que é nosso (`~/desenvolvimento/envs/cmj`).
 
 O repositório é **público** (`cmjatai/AssinaLegis`). A produção é o branch `main`, e o instalador publicado
 é o 1.2.0.
@@ -103,13 +102,11 @@ O limite de uso é do responsável e tem de durar a semana. Valem inteiras as re
 - **Estilo**: Java 21 (records, pattern matching, sealed) onde deixar mais claro. Não reformate arquivo
   fora do escopo da tarefa.
 
-## Compatibilidade com PortalCMJ e SAPL
+## Compatibilidade com o PortalCMJ
 
-- O cliente só usa o que os **dois** servidores oferecem. Rota, parâmetro ou campo que só um deles tem
-  exige tratamento explícito para o outro, registrado na spec `docs/specs/api/`.
-- O SAPL não é alterado nem recebe pedido de alteração: lê-se o checkout para conferir, e só.
+- O cliente só usa rota, parâmetro e campo que o PortalCMJ oferece, registrados na spec `docs/specs/api/`.
 - Mudança que precisa de rota nova nasce no PortalCMJ, com spec e teste lá, e só depois vem ao cliente.
-  Tarefa que cruza os dois abre no cmj, com este projeto por `/add-dir`.
+  Tarefa que cruza os dois projetos abre no cmj, com este projeto por `/add-dir`.
 - Autenticação: `Authorization: Token <token>`. URL: `{base}/api/{app}/{model}/{id}/{ação}/`, com barra
   final, menos em `/api/auth/token`.
 
@@ -161,7 +158,6 @@ O limite de uso é do responsável e tem de durar a semana. Valem inteiras as re
 ## O que não fazer
 
 - Não faça `git push` nem commit sem pedido.
-- Não altere nada em `~/desenvolvimento/envs/sapl`.
 - Não rode teste nem o aplicativo contra o portal de produção.
 - Não leia nem commite `.pfx`, `.p12`, credenciais ou `.claude/settings.local.json`.
 - Não commite `dist/` nem `target/`, e não rode `mvn package`, `mvn verify` nem os perfis `deb` e

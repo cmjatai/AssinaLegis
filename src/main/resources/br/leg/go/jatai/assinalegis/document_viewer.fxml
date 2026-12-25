@@ -22,7 +22,7 @@
         </padding>
 
         <HBox alignment="CENTER_LEFT" spacing="5">
-            <Button fx:id="btnModeM1" text="SAPL" onAction="#onSwitchToM1"/>
+            <Button fx:id="btnModeM1" text="PortalCMJ" onAction="#onSwitchToM1"/>
             <Button fx:id="btnModeM2" text="LOCAL" onAction="#onSwitchToM2"/>
         </HBox>
 
