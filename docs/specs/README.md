@@ -12,6 +12,7 @@ do sistema quando o responsável confirma.
 | Spec | Prefixo | Quando ler |
 | --- | --- | --- |
 | [infra/versionamento.md](infra/versionamento.md) | INF-VER | Antes de mexer na versão do `pom.xml`, no CI ou no `CHANGELOG.md`, e ao decidir gerar instalador. |
+| [ux/mensagens.md](ux/mensagens.md) | UX-MSG | Antes de criar ou mudar mensagem, janela de aviso, confirmação, progresso ou texto de falha em qualquer tela. |
 
 Toda spec tem uma linha aqui, com o `Quando ler:` do cabeçalho dela.
 
