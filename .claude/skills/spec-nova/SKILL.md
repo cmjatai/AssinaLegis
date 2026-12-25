@@ -127,8 +127,7 @@ gravado sem pergunta e regra que ficou no controller.
    (`caminho/Arquivo.java::Classe.metodo`); nos demais arquivos, a linha (`caminho/arquivo.fxml:12`).
 3. Confira o `Quando ler:` do cabeçalho e a linha da spec no índice do `README.md`.
 4. Rode `mvn -q test -Dtest=SpecsCheckTest` e resolva todos os achados. A funcionalidade só está
-   pronta sem achados. Enquanto o `SpecsCheckTest` não existir (o `CLAUDE.md` diz, em "Em
-   construção"), confira à mão, pela tabela de achados do `README.md`.
+   pronta sem achados.
 5. Liste para o responsável o que só se confere com certificado A1 ou token A3 de verdade, ou na
    tela: é ele quem valida.
 6. Pare antes do commit. Não faça push, não mude a versão e não gere instalador.

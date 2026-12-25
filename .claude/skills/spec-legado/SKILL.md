@@ -52,8 +52,7 @@ de segurança, severidade e regras de publicação valem aqui sem exceção.
     continua correta: no Java ela cita o símbolo (`caminho/Arquivo.java::Classe.metodo`); nos demais
     arquivos, a linha (`caminho/arquivo.fxml:12`).
 12. Rode `mvn -q test -Dtest=SpecsCheckTest` e resolva todos os achados. A spec só está pronta sem
-    achados. Enquanto o `SpecsCheckTest` não existir (o `CLAUDE.md` diz, em "Em construção"), confira à
-    mão, pela tabela de achados do `README.md`.
+    achados.
 
 Spec com risco segue a seção `Publicação` do `README.md`: branch local, sem push, aviso imediato de
 risco Crítico. Isso vale também para quem escrever o teste da correção: esta skill não altera testes.

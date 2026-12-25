@@ -131,10 +131,10 @@ achados.
 | --- | --- |
 | SPEC-DUP | ID definido mais de uma vez |
 | SPEC-FMT | ID fora do formato, ou marcador ausente ou inválido |
-| SPEC-PREFIXO | Spec com mais de um prefixo, ou prefixo usado em duas specs |
+| SPEC-PREFIXO | Spec com mais de um prefixo, prefixo usado em duas specs, ou o prefixo reservado `PREFIXO` |
 | SPEC-CAB | Falta uma linha do cabeçalho, `Quando ler:` está vazio, ou um caminho de `Código principal:` ou `Testes:` não existe |
 | SPEC-IND | Spec sem linha no índice deste arquivo, ou linha do índice sem spec |
-| SPEC-EVID | Regra sem evidência (exceto `[retirada]` e, com "a criar", `[desejado]` e `[acordado]`), ou evidência em arquivo inexistente, em linha além do fim dele ou em símbolo que a classe não tem |
+| SPEC-EVID | Regra sem evidência (exceto `[retirada]` e, com "a criar", `[desejado]` e `[acordado]`), ou evidência em arquivo inexistente, em linha além do fim dele, em símbolo que a classe não tem, ou na forma trocada (linha em arquivo Java, símbolo nos demais) |
 | SPEC-SEG | Risco `-SEG-` no `main`, num PR para ele ou em qualquer execução no CI; ou risco Crítico ou Alto sem dúvida `D<n>` existente |
 | TEST-ORFAO | Teste ligado a ID que não existe |
 | TEST-FALTA | Regra `[implementado]` sem teste ligado |
@@ -146,7 +146,10 @@ achados.
 Como a checagem lê:
 
 - Uma regra é a linha `- ID [marcador]` ou `| ID [marcador] |`, mais as linhas indentadas que a
-  seguem. Linhas dentro de blocos de código não contam.
+  seguem. Linhas dentro de blocos de código não contam. Nas seções `Regras`, `Requisitos de segurança` e
+  `Riscos de segurança`, a linha `- ID` sem marcador também é lida, e acusada.
+- A evidência é o que vem entre crases depois de `Evidência:`. Numa tabela, vale a linha inteira.
+- No cabeçalho, o caminho num trecho com "a criar" não é conferido. O trecho vai até o ponto e vírgula.
 - O símbolo da evidência é conferido na classe compilada, por reflexão: tipo, método, campo e tipo
   aninhado, de qualquer visibilidade.
 - Nas referências, as abreviações `PREFIXO-003, 004 e 010` e `PREFIXO-003 a 006` contam com o prefixo

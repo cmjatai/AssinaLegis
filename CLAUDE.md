@@ -16,10 +16,11 @@ O repositório é **público** (`cmjatai/AssinaLegis`). A produção é o branch
 ## Comandos
 
 ```bash
-mvn -B test                                   # a suíte inteira: 107 testes, cerca de 17 s
+mvn -B test                                   # a suíte inteira: 160 testes, menos de 20 s
 mvn -q test -Dtest=AssinaturaServiceTest      # uma classe de teste
 mvn -q test -Dtest='ApiServiceTest#nomeDoTeste'   # um teste
 mvn -q test -Dgroups=<ID>                     # os testes ligados a uma regra de spec (@Tag)
+mvn -q test -Dtest=SpecsCheckTest             # a checagem das specs (docs/specs/README.md)
 mvn javafx:run                                # roda o aplicativo (abre a janela)
 mvn javafx:run -Dapp.debug=true               # com o modo debug
 # Os três abaixo gravam em dist/: no checkout, só a pedido (veja Armadilhas)
@@ -35,7 +36,7 @@ mvn versions:set -DnewVersion=<versão> -DgenerateBackupPoms=false
 
 | Degrau | Quando | Repetição |
 | --- | --- | --- |
-| 0. Compila: `mvn -q -B test-compile` | sempre | livre |
+| 0. Compila: `mvn -q -B test-compile`; com spec, regra ou `@Tag` no diff, `mvn -q test -Dtest=SpecsCheckTest` | sempre | livre |
 | 1. Foco: o teste da regra em mãos (`-Dtest=` ou `-Dgroups=`) | durante a edição | livre; é o único que se repete |
 | 2. Suíte: `mvn -B test` | no fim de cada parte, antes do commit | uma vez |
 | 3. Empacotamento: `-Pdeb` e a lista de `dpkg-deb -c` | só se o diff tocar `pom.xml`, `packaging/` ou `src/main/resources` | uma vez por branch |
@@ -78,6 +79,7 @@ O limite de uso é do responsável e tem de durar a semana. Valem inteiras as re
 | `src/main/resources/br/leg/go/jatai/assinalegis/` | `main.fxml`, `document_viewer.fxml`, `config.fxml`, `styles.css` |
 | `src/main/resources/` | `application.properties` (filtrado pelo Maven) e ícones |
 | `src/test/java/br/leg/go/jatai/assinalegis/` | Testes JUnit 5 e TestFX |
+| `src/test/java/br/leg/go/jatai/assinalegis/specs/` | A checagem das specs (`SpecsCheckTest`), só de teste |
 | `packaging/linux/` | `postinst` e `prerm` do `.deb` |
 | `docs/specs/` | Specs: as regras do sistema |
 | `.claude/skills/` | Skills `spec-legado` e `spec-nova` |
@@ -178,8 +180,5 @@ O plano, os cartões e os levantamentos ficam fora do repositório, em `~/.claud
 
 ## Em construção
 
-- As skills `spec-legado` e `spec-nova` vieram do PortalCMJ e ainda falam de Django: valem depois de
-  adequadas.
-- A checagem das specs (`SpecsCheckTest`) ainda não existe.
 - O `README.md`, `.github/copilot-instructions.md` e `.github/instructions/` trazem as instruções escritas
   para o Copilot: são pista, não regra, e serão apagadas quando as specs de legado estiverem escritas.
