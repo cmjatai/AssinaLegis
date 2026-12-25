@@ -1,6 +1,6 @@
 # Arquitetura: contrato de implementação
 
-> **Situação**: proposta, à espera do acordo do responsável.
+> **Situação**: acordado com o responsável em 2026-12-25. Mudança neste contrato pede novo acordo.
 
 Todo código novo ou refatorado segue este contrato. Ele diz em que pacote mora cada tipo de classe, quem pode
 conhecer quem, quem monta tudo e como o erro, a espera, o segredo e o log atravessam as camadas. O que o programa faz
@@ -25,7 +25,7 @@ primeira classe que precisar dele.
 
 Os adaptadores são cinco: `infra.servidor` (OkHttp), `infra.certificado` (arquivo `.pfx` e token PKCS#11, com o
 Bouncy Castle), `infra.pdf` (PDFBox e o desenho do carimbo), `infra.preferencias` (`java.util.prefs`) e
-`infra.arquivos` (arquivos locais). Um sexto pede acordo.
+`infra.arquivos` (arquivos locais e o log). Adaptador novo, ou subpacote novo em outra camada, pede acordo.
 
 ## Quem pode conhecer quem
 
@@ -89,7 +89,8 @@ programa empacotado rodam no classpath e não acusam a falta; o `mvn javafx:run`
 | Tela | MVC, com o controller fino | FXML e controller em `ui`; o controller não guarda regra |
 | Criação dos objetos | Composition Root e Factory | `Montagem` e a fábrica de controllers |
 
-Singleton e método estático de serviço não entram em código novo.
+Singleton e método estático de serviço não entram em código novo. Os nomes são em português, com o sufixo do padrão
+quando ajudar (`DocumentosController`).
 
 ## Convivência com o legado
 
@@ -122,8 +123,9 @@ public sealed interface Falha {
   um com a sua `Situacao` (`Feito`, `Falhou` com a `Falha`, ou `NaoTentado`), e os avisos, que são falhas que não
   impediram o trabalho.
   O que falha antes do primeiro item, como abrir o certificado, é exceção: nada foi feito, e a `ui` pode pedir de novo.
-- **Parar ou seguir o lote** é propriedade da `Falha`, lida pelo caso de uso; a tela não decide. Falha de PIN, chave,
-  token ou sessão vencida para. A de um documento não para. As demais, a spec da capacidade diz.
+- **Parar ou seguir o lote** é propriedade da `Falha`, lida pelo caso de uso; a tela não decide. Falha de PIN, chave ou
+  token, sessão vencida e falta de conexão param. A de um documento, inclusive a demora ou a recusa do servidor só
+  nele, não para. Cada falha tem uma resposta só, a mesma em todo o programa.
 - **Falha de PIN nunca é tentada de novo pelo programa**, nem com outro driver. Só o usuário recomeça.
 - **`aplicacao.Tentativa`** envolve cada item do lote e cada operação só. É o único lugar que captura
   `OutOfMemoryError`, que vira `FaltaDeMemoria`, e `RuntimeException`, que vira `Inesperada`. Nenhuma das duas para o
@@ -264,9 +266,9 @@ Quem liga as peças é a `Montagem`. O teste de `AssinarDocumentos` usa dublês 
 
 ## Conferido por código
 
-Valem para as classes de `src/main/java`. Classe interna conta como a classe de topo dela; "conhecer" é aparecer
-como dependência no `jdeps`. Classes legadas são as da R2, menos `Montagem`. Regra de pacote ou de classe que
-ainda não existe passa vazia.
+O teste roda no `mvn test`, e violação o quebra. As regras valem para as classes de `src/main/java`. Classe interna
+conta como a classe de topo dela; "conhecer" é aparecer como dependência no `jdeps`. Classes legadas são as da R2,
+menos `Montagem`. Regra de pacote ou de classe que ainda não existe passa vazia.
 
 | Regra | O que o teste confere |
 | --- | --- |
