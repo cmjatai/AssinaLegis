@@ -2,6 +2,11 @@ package br.leg.go.jatai.assinalegis;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Protocol;
+import okhttp3.Response;
+import okhttp3.ResponseBody;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -10,13 +15,17 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 import java.util.prefs.Preferences;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Nível 2 — ConfigService: valores, defaults e persistência JSON.
- * Usa nó de Preferences isolado para não contaminar dados do usuário.
+ * Usa nó de Preferences isolado para não contaminar dados do usuário e cliente
+ * HTTP dublê, porque setUrl() consulta a Casa Legislativa numa thread própria.
  */
 @DisplayName("Nível 2 — ConfigService: valores e defaults")
 class ConfigServiceTest {
@@ -25,6 +34,9 @@ class ConfigServiceTest {
     private Preferences testPrefs;
     private ConfigService service;
 
+    /** URLs das consultas que chegaram ao cliente HTTP dublê. */
+    private final BlockingQueue<String> consultas = new LinkedBlockingQueue<>();
+
     @BeforeEach
     void setUp() throws Exception {
         testPrefs = Preferences.userRoot().node(TEST_NODE);
@@ -32,14 +44,38 @@ class ConfigServiceTest {
         testPrefs.flush();
         ConfigService.resetForTest(testPrefs);
         service = ConfigService.getInstance();
+        ApiService.resetForTest(service, clienteDuble());
     }
 
     @AfterEach
     void tearDown() throws Exception {
+        // A consulta aberta por setUrl() tem de chegar ao dublê antes da limpeza: depois dela,
+        // a thread recriaria os singletons reais, com as preferências do usuário e a rede.
+        if (!service.getUrl().isEmpty()) {
+            assertNotNull(consultas.poll(10, TimeUnit.SECONDS),
+                    "A consulta aberta por setUrl() deve chegar ao cliente HTTP dublê");
+        }
+        ApiService.clearInstanceForTest();
         ConfigService.clearInstanceForTest();
         testPrefs.clear();
         testPrefs.removeNode();
         testPrefs.flush();
+    }
+
+    /** Cliente que registra a URL e responde uma lista vazia, sem sair para a rede. */
+    private OkHttpClient clienteDuble() {
+        return new OkHttpClient.Builder()
+                .addInterceptor(chain -> {
+                    consultas.add(chain.request().url().toString());
+                    return new Response.Builder()
+                            .request(chain.request())
+                            .protocol(Protocol.HTTP_1_1)
+                            .code(200)
+                            .message("OK")
+                            .body(ResponseBody.create("{\"results\":[]}", MediaType.parse("application/json")))
+                            .build();
+                })
+                .build();
     }
 
     // -------------------------------------------------------------------------
@@ -327,7 +363,7 @@ class ConfigServiceTest {
             List<String> chaves = new ArrayList<>();
             service.addObserver((key, val) -> chaves.add(key));
 
-            // setUrl só notifica via thread de API (assíncrona e silenciosa sem backend)
+            // setUrl só notifica via thread de API (assíncrona, respondida aqui pelo cliente dublê)
             service.setUrl("http://backend-inexistente");
 
             // Verifica imediatamente — não deve haver notificação síncrona de KEY_URL
