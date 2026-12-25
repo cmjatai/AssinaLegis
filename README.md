@@ -362,10 +362,13 @@ float pdfY = mediaBox.getHeight() - (float)(viewerY * scaleFactor) - pdfHeight;
 
 Exemplos:
 ```
-GET  /api/base/casalegislativa/          → busca dados da casa legislativa
-GET  /api/docs/documento/42/pdf/         → baixa PDF do documento 42
-POST /api/docs/documento/42/assinar/     → envia PDF assinado
+POST  /api/auth/token                    → troca usuário e senha pelo token (sem barra final)
+GET   /api/base/casalegislativa/         → busca dados da casa legislativa
+GET   /api/materia/proposicao/           → lista as proposições do usuário
+PATCH /api/materia/proposicao/42/        → envia o PDF assinado da proposição 42 (campo texto_original)
 ```
+
+O PDF de cada proposição é baixado do endereço que vem no campo `texto_original` da lista.
 
 ### Modo debug
 
