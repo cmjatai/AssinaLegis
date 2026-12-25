@@ -1,9 +1,9 @@
 # Infra: versionamento
 
-Status: acordado (regras e dúvidas confirmadas pelo responsável em 2026-12-25; nada implementado ainda)
-Última verificação: 2026-12-25 (commit `98e853f`)
-Código principal: `pom.xml`; `.github/workflows/ci.yml` e `CHANGELOG.md` a criar
-Testes: a criar
+Status: acordado e implementado (regras e dúvidas confirmadas em 2026-12-25; implementadas as marcadas)
+Última verificação: 2026-12-25 (commit `9d206a2`)
+Código principal: `pom.xml`, `CHANGELOG.md`; `.github/workflows/ci.yml` a criar
+Testes: `src/test/java/br/leg/go/jatai/assinalegis/VersaoTest.java`
 Quando ler: Antes de mexer na versão do `pom.xml`, no CI ou no `CHANGELOG.md`, e ao decidir gerar instalador.
 
 ## Escopo
@@ -11,8 +11,8 @@ Quando ler: Antes de mexer na versão do `pom.xml`, no CI ou no `CHANGELOG.md`, 
 Quando a versão do AssinaLegis avança, onde ela mora, o que o CI confere e marca, e o que separa gerar
 um instalador de publicá-lo.
 
-Ponto de partida: a versão publicada é a 1.2.0 (tag `v1.2.0`), não há CI, e a versão está escrita em
-três lugares do `pom.xml`.
+Ponto de partida, em 2026-12-25: a versão publicada era a 1.2.0 (tag `v1.2.0`), não havia CI, e a versão
+estava escrita em três lugares do `pom.xml`.
 
 ## Regras
 
@@ -24,11 +24,11 @@ três lugares do `pom.xml`.
   vem a 1.2.1, depois a 1.2.2, e assim por diante. Evidência: a criar.
 - INF-VER-003 [acordado] A terceira casa não zera nem tem teto (depois da 1.2.9 vem a 1.2.10). A
   primeira e a segunda casa só mudam por decisão do responsável. Evidência: a criar.
-- INF-VER-004 [acordado] A versão mora só no `<version>` do `pom.xml`, com três números e sem sufixo
-  (`-SNAPSHOT` não é usado: o `jpackage` só aceita números). Evidência: a criar.
-- INF-VER-005 [acordado] Todo outro lugar que mostra a versão a lê de `${project.version}`: o
+- INF-VER-004 [implementado] A versão mora só no `<version>` do `pom.xml`, com três números e sem sufixo
+  (`-SNAPSHOT` não é usado: o `jpackage` só aceita números). Evidência: `pom.xml:9`.
+- INF-VER-005 [implementado] Todo outro lugar que mostra a versão a lê de `${project.version}`: o
   `appVersion` dos perfis `deb` e `windows` e o `app.version` do `application.properties`. Evidência:
-  `src/main/resources/application.properties:2`; nos perfis, a criar.
+  `src/main/resources/application.properties:2`, `pom.xml:275`, `pom.xml:318`.
 - INF-VER-006 [acordado] Entre um instalador e o seguinte, o `main` leva o número do último instalador
   gerado. Decisão: D2. Evidência: a criar.
 - INF-VER-007 [acordado] O avanço é um commit próprio no `main`, que só muda a versão e o
@@ -37,12 +37,14 @@ três lugares do `pom.xml`.
 
 ### Registro de mudanças
 
-- INF-VER-010 [acordado] O `CHANGELOG.md` começa pela seção `## Próxima versão`. Cada branch que entra
-  no `main` acrescenta ali o que mudou, em linguagem de quem usa o programa. Evidência: a criar.
+- INF-VER-010 [implementado] O `CHANGELOG.md` começa pela seção `## Próxima versão`. Cada branch que entra
+  no `main` acrescenta ali o que mudou, em linguagem de quem usa o programa. Evidência:
+  `CHANGELOG.md:1`.
 - INF-VER-011 [acordado] No commit do avanço, a seção `## Próxima versão` vira `## <versão>
   (AAAA-MM-DD)` e uma nova `## Próxima versão`, vazia, entra acima dela. Evidência: a criar.
-- INF-VER-012 [acordado] Um teste falha quando a versão do `pom.xml` não é a da primeira seção
-  numerada do `CHANGELOG.md`. Evidência: a criar.
+- INF-VER-012 [implementado] Um teste falha quando a versão do `pom.xml` não é a da primeira seção
+  numerada do `CHANGELOG.md`. Evidência: `pom.xml:9`, `CHANGELOG.md:5`,
+  `src/test/java/br/leg/go/jatai/assinalegis/VersaoTest.java::VersaoTest.primeiraSecaoNumeradaEAVersaoDoPom`.
 
 ### Entrada no `main`
 

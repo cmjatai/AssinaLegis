@@ -173,7 +173,7 @@ Artefatos gerados:
 Executar o JAR gerado:
 
 ```bash
-java -jar dist/assinalegis-1.2.0-SNAPSHOT.jar
+java -jar dist/assinalegis-<versão>.jar
 ```
 
 ### Executar os testes

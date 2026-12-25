@@ -16,7 +16,7 @@ O repositório é **público** (`cmjatai/AssinaLegis`). A produção é o branch
 ## Comandos
 
 ```bash
-mvn -B test                                   # a suíte inteira: 94 testes, cerca de 17 s
+mvn -B test                                   # a suíte inteira: 98 testes, cerca de 17 s
 mvn -q test -Dtest=AssinaturaServiceTest      # uma classe de teste
 mvn -q test -Dtest='ApiServiceTest#nomeDoTeste'   # um teste
 mvn -q test -Dgroups=<ID>                     # os testes ligados a uma regra de spec (@Tag)
@@ -27,6 +27,8 @@ mvn -B clean package                          # JARs em target/ e o uber-JAR em 
 mvn -B clean package -Pdeb                    # instalador .deb em dist/ (exige dpkg e fakeroot)
 mvn -B clean package -Pwindows                # instalador .msi em dist/ (só no Windows, com o WiX)
 mvn help:effective-pom -Pdeb                  # o pom que vale, para conferir mudança no pom.xml
+# Só no avanço de versão (docs/specs/infra/versionamento.md)
+mvn versions:set -DnewVersion=<versão> -DgenerateBackupPoms=false
 ```
 
 ## Até onde testar
@@ -176,6 +178,6 @@ O plano, os cartões e os levantamentos ficam fora do repositório, em `~/.claud
 
 - As skills `spec-legado` e `spec-nova` vieram do PortalCMJ e ainda falam de Django: valem depois de
   adequadas.
-- A checagem das specs (`SpecsCheckTest`), o CI e o `CHANGELOG.md` ainda não existem.
+- A checagem das specs (`SpecsCheckTest`) e o CI ainda não existem.
 - O `README.md` e `.github/` trazem as instruções escritas para o Copilot: são pista, não regra, e serão
   apagadas quando as specs de legado estiverem escritas.
