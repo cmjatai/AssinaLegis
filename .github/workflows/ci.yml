@@ -4,18 +4,18 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
     branches: [main]
 
 permissions:
   contents: read
 
-# Só a execução de PR é cancelada por uma mais nova. A do main vai até o fim, para a tag cair no
+# Uma execução nova cancela a anterior do mesmo branch. A do main vai até o fim, para a tag cair no
 # commit que entrou.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   verify:

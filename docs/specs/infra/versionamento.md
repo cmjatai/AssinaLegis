@@ -57,7 +57,8 @@ estava escrita em três lugares do `pom.xml`.
 ### CI
 
 - INF-VER-030 [implementado] O CI roda `mvn -B verify`, em Linux, com o JDK da versão do projeto, a cada
-  push no `main` e a cada PR para o `main`. Evidência:
+  push, em qualquer branch, e a cada PR para o `main`. O PR não é exigido: o branch é conferido no push.
+  Decisão: D5. Evidência:
   `.github/workflows/ci.yml:5`, `.github/workflows/ci.yml:28`, `.github/workflows/ci.yml:30`.
 - INF-VER-031 [implementado] No push no `main`, depois de o `verify` passar, o CI cria a tag `v<versão>`
   no commit que entrou, se ela ainda não existe. Com a versão parada, a tag já existe e nada é criado.
@@ -109,6 +110,8 @@ estava escrita em três lugares do `pom.xml`.
 - D4. Versão das actions do GitHub no workflow. Opções: fixar pela versão maior (`@v4`), mais simples
   de manter (recomendado para começar); ou fixar pelo hash do commit, que protege contra troca do
   código da action, ao custo de atualizar à mão. Decisão: versão maior (2026-12-25).
+- D5. Quando o CI confere um branch. Opções: só no PR para o `main`; ou em todo push, sem precisar de PR.
+  Decisão: em todo push (2026-12-25).
 
 ## Fora do escopo
 

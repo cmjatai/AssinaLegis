@@ -27,12 +27,12 @@ class CiWorkflowTest {
 
     @Test
     @Tag("INF-VER-030")
-    @DisplayName("O CI roda no push no main e no PR para o main")
-    void rodaNoPushENoPrParaOMain() throws IOException {
+    @DisplayName("O CI roda no push em qualquer branch e no PR para o main")
+    void rodaNoPushEmQualquerBranchENoPrParaOMain() throws IOException {
         assertEquals("""
                 on:
                   push:
-                    branches: [main]
+                    branches: ['**']
                   pull_request:
                     branches: [main]""", ci.bloco("on"));
     }
@@ -67,6 +67,14 @@ class CiWorkflowTest {
 
         assertTrue(tag.contains("needs: verify"), tag);
         assertTrue(tag.contains("if: github.event_name == 'push' && github.ref == 'refs/heads/main'"), tag);
+    }
+
+    @Test
+    @Tag("INF-VER-031")
+    @DisplayName("Execução nova não cancela a do main, que cria a tag")
+    void execucaoDoMainNaoECancelada() throws IOException {
+        assertTrue(ci.bloco("concurrency").contains(
+                "cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}"), ci.bloco("concurrency"));
     }
 
     @Test

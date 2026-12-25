@@ -15,7 +15,7 @@ O repositório é **público** (`cmjatai/AssinaLegis`). A produção é o branch
 ## Comandos
 
 ```bash
-mvn -B test                                   # a suíte inteira: 160 testes, menos de 20 s
+mvn -B test                                   # a suíte inteira: 161 testes, menos de 20 s
 mvn -q test -Dtest=AssinaturaServiceTest      # uma classe de teste
 mvn -q test -Dtest='ApiServiceTest#nomeDoTeste'   # um teste
 mvn -q test -Dgroups=<ID>                     # os testes ligados a uma regra de spec (@Tag)
@@ -116,8 +116,9 @@ O limite de uso é do responsável e tem de durar a semana. Valem inteiras as re
 - A versão só muda quando o responsável decide gerar o instalador (`.deb` e `.msi`), e por enquanto
   avança a terceira casa (1.2.0, 1.2.1, 1.2.2...). Branch levado ao `main` não muda a versão. As regras
   estão em `docs/specs/infra/versionamento.md`.
-- O CI (`.github/workflows/ci.yml`) roda `mvn -B verify` a cada PR e push no `main`; no push, cria a tag
-  `v<versão>` se ela ainda não existe. Não gera nem publica instalador.
+- O CI (`.github/workflows/ci.yml`) roda `mvn -B verify` a cada push, em qualquer branch, sem
+  precisar de PR; no `main`, cria a tag `v<versão>` se ela ainda não existe. Não gera nem publica
+  instalador.
 - Gerar não é publicar: o instalador só é publicado pelo responsável, depois da validação manual com
   certificado A1 e com token A3.
 
