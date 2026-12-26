@@ -19,7 +19,7 @@
         <pdfbox.version>3.0.1</pdfbox.version>
         <bouncycastle.version>1.77</bouncycastle.version>
         <jackson.version>2.16.1</jackson.version>
-        <okhttp.version>4.9.3</okhttp.version>
+        <okhttp.version>4.12.1</okhttp.version>
         <junit.version>5.10.2</junit.version>
         <testfx.version>4.0.18</testfx.version>
         <main.class>br.leg.go.jatai.assinalegis.Launcher</main.class>
