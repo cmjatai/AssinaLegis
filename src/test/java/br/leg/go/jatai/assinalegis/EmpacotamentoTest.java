@@ -25,9 +25,9 @@ class EmpacotamentoTest {
 
     @Test
     @Tag("INF-EMP-028")
-    @DisplayName("O módulo não exige java.net.http nem okio")
+    @DisplayName("O módulo não exige java.net.http")
     void moduloSoExigeOQueOProgramaUsa() throws IOException {
-        Set<String> foraDeUso = Set.of("java.net.http", "okio");
+        Set<String> foraDeUso = Set.of("java.net.http");
 
         List<String> exigidos = descritor().requires().stream()
                 .map(ModuleDescriptor.Requires::name)

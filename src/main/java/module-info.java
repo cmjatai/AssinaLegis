@@ -14,6 +14,7 @@ module br.leg.go.jatai.assinalegis {
     requires transitive com.fasterxml.jackson.databind;
     requires com.fasterxml.jackson.core;
     requires okhttp3;
+    requires okio;
 
     opens br.leg.go.jatai.assinalegis to javafx.fxml;
     exports br.leg.go.jatai.assinalegis;

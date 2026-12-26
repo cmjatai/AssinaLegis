@@ -20,6 +20,7 @@
         <bouncycastle.version>1.77</bouncycastle.version>
         <jackson.version>2.16.1</jackson.version>
         <okhttp.version>4.12.1</okhttp.version>
+        <okio.version>3.6.0</okio.version>
         <junit.version>5.10.2</junit.version>
         <testfx.version>4.0.18</testfx.version>
         <main.class>br.leg.go.jatai.assinalegis.Launcher</main.class>
@@ -86,6 +87,19 @@
             <groupId>com.squareup.okhttp3</groupId>
             <artifactId>okhttp</artifactId>
             <version>${okhttp.version}</version>
+            <exclusions>
+                <!-- Só metadados: as classes estão no okio-jvm, e os dois têm o mesmo nome de módulo -->
+                <exclusion>
+                    <groupId>com.squareup.okio</groupId>
+                    <artifactId>okio</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- Na versão que o OkHttp pede -->
+        <dependency>
+            <groupId>com.squareup.okio</groupId>
+            <artifactId>okio-jvm</artifactId>
+            <version>${okio.version}</version>
         </dependency>
 
         <!-- Test Dependencies -->
