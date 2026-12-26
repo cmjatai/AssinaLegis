@@ -56,6 +56,9 @@ mvn -B clean package -Pwindows               # instalador .msi (Windows)
 | `-Pdeb` | `assinalegis_<versão>_amd64.deb` |
 | `-Pwindows` | `AssinaLegis-<versão>.msi` |
 
+O instalador é sempre gerado com `clean`. Os perfis `deb` e `windows` copiam o uber-JAR para
+`target/instalador/`, pasta refeita a cada geração, e o `jpackage` leva só o que está nela.
+
 Build de conferência do `.deb`, fora do repositório (apague a pasta no fim):
 
 ```bash

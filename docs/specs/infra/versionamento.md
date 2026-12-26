@@ -69,8 +69,8 @@ estava escrita em três lugares do `pom.xml`.
 
 ### Instalador
 
-- INF-VER-040 [acordado] O instalador é gerado a partir do commit da tag, com a árvore limpa.
-  Evidência: a criar.
+- INF-VER-040 [acordado] O instalador é gerado a partir do commit da tag, com a árvore limpa e com
+  `clean` no comando do Maven. Evidência: a criar.
 - INF-VER-041 [acordado] Nenhum instalador é publicado sem validação manual de uma assinatura com
   certificado A1 e de duas assinaturas seguidas com token A3, no `.deb` e no `.msi` gerados para
   aquela versão. Evidência: a criar.
