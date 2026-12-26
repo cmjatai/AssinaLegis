@@ -24,6 +24,20 @@ mvn -q test -Dtest=SpecsCheckTest            # a checagem das specs
 Os testes de tela se pulam quando não há tela (`DISPLAY`), e alguns testes de token se pulam conforme haja
 ou não biblioteca PKCS#11 instalada: pulado não é falha.
 
+### Módulos
+
+A suíte roda no classpath. Para conferir que o `module-info.java` resolve no caminho de módulos, sem abrir
+a janela:
+
+```bash
+mvn -q -B compile
+mvn -q -B dependency:build-classpath -Dmdep.includeScope=runtime -Dmdep.outputFile=<arquivo temporário>
+java --module-path "target/classes:$(cat <arquivo temporário>)" --dry-run \
+     -m br.leg.go.jatai.assinalegis/br.leg.go.jatai.assinalegis.Launcher
+```
+
+O resultado esperado é o código de saída 0, sem nada escrito. Os separadores de caminho são os do Linux.
+
 ## Empacotar
 
 **Os três comandos abaixo gravam em `dist/`** e sobrescrevem o que houver lá com o mesmo nome. `dist/`
