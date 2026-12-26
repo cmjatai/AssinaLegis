@@ -3,25 +3,31 @@ package br.leg.go.jatai.assinalegis;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Regras da spec {@code docs/specs/infra/versionamento.md} sobre o CI. O workflow é conferido como
- * texto: quem o executa é o GitHub. Lê os arquivos da raiz do projeto, a pasta corrente do Maven.
+ * texto, e os scripts dos passos rodam no {@code bash}, com {@code git} e {@code mvn} falsos. Lê os
+ * arquivos da raiz do projeto, a pasta corrente do Maven.
  */
 @DisplayName("Workflow do CI")
 class CiWorkflowTest {
 
     private static final Path RAIZ = Path.of("");
+    private static final Path BASH = Path.of("/bin/bash");
 
     private final LeitorDeWorkflow ci = new LeitorDeWorkflow(RAIZ.resolve(".github/workflows/ci.yml"));
 
@@ -95,6 +101,88 @@ class CiWorkflowTest {
     }
 
     @Test
+    @Tag("INF-VER-031")
+    @DisplayName("O verify exporta a versão, e o job da tag a recebe por env, sem rodar o Maven")
+    void tagRecebeAVersaoDoVerify() throws IOException {
+        String verify = ci.job("verify");
+        String tag = ci.job("tag");
+
+        assertTrue(verify.contains("versao: ${{ steps.versao.outputs.versao }}"), verify);
+        assertTrue(verify.contains("id: versao"), verify);
+        assertTrue(tag.contains("V: ${{ needs.verify.outputs.versao }}"), tag);
+        assertFalse(tag.contains("mvn"), "O job da tag roda o Maven");
+        assertFalse(ci.script("verify").contains("${{"), "Expressão dentro do script do verify");
+        assertFalse(ci.script("tag").contains("${{"), "Expressão dentro do script da tag");
+    }
+
+    @Test
+    @Tag("INF-VER-031")
+    @DisplayName("Os dois jobs têm tempo máximo")
+    void jobsTemTempoMaximo() throws IOException {
+        for (String job : List.of("verify", "tag")) {
+            assertEquals(1, capturas(ci.job(job), "\\n    timeout-minutes: (\\d+)").size(), job);
+        }
+    }
+
+    @Test
+    @Tag("INF-VER-031")
+    @DisplayName("Versão no formato cria e envia a tag que falta")
+    void versaoBoaCriaATag(@TempDir Path pasta) throws Exception {
+        Execucao execucao = rodaScriptDaTag(pasta, "1.2.0", false);
+
+        assertEquals(0, execucao.saida(), execucao.log());
+        assertEquals(List.of("ls-remote --exit-code --tags origin refs/tags/v1.2.0",
+                "tag v1.2.0", "push origin v1.2.0"), execucao.chamadas());
+    }
+
+    @Test
+    @Tag("INF-VER-031")
+    @DisplayName("Com a tag já criada, o script só consulta")
+    void tagExistenteSoConsulta(@TempDir Path pasta) throws Exception {
+        Execucao execucao = rodaScriptDaTag(pasta, "1.2.0", true);
+
+        assertEquals(0, execucao.saida(), execucao.log());
+        assertTrue(execucao.log().contains("já existe"), execucao.log());
+        assertEquals(List.of("ls-remote --exit-code --tags origin refs/tags/v1.2.0"), execucao.chamadas());
+    }
+
+    @Test
+    @Tag("INF-VER-031")
+    @DisplayName("Versão fora do formato falha com o valor no log, antes de chamar o git")
+    void versaoForaDoFormatoFalha(@TempDir Path pasta) throws Exception {
+        for (String versao : List.of("", "1.2", "1.2.0-SNAPSHOT", "1.2.0\n1.2.1", "1.2.0\n")) {
+            Execucao execucao = rodaScriptDaTag(pasta, versao, false);
+
+            assertNotEquals(0, execucao.saida(), "Aceitou a versão " + versao);
+            assertTrue(execucao.log().startsWith("::error::")
+                    && execucao.log().contains("'" + versao.replace("\n", "%0A") + "'"), execucao.log());
+            assertEquals(List.of(), execucao.chamadas(), "Chamou o git com a versão " + versao);
+        }
+    }
+
+    @Test
+    @Tag("INF-VER-031")
+    @DisplayName("O verify grava a versão lida pelo Maven na saída do passo")
+    void verifyGravaAVersao(@TempDir Path pasta) throws Exception {
+        Execucao execucao = roda(pasta, "verify", "mvn", "printf 1.2.0", "");
+
+        assertEquals(0, execucao.saida(), execucao.log());
+        assertEquals("versao=1.2.0\n", Files.readString(pasta.resolve("saidas")));
+    }
+
+    @Test
+    @Tag("INF-VER-031")
+    @DisplayName("Falha do Maven ao ler a versão derruba o verify, com o erro no log")
+    void falhaDoMavenAoLerAVersaoAparece(@TempDir Path pasta) throws Exception {
+        Execucao execucao = roda(pasta, "verify", "mvn", "echo '[ERROR] sem o plugin'; exit 1", "");
+
+        assertNotEquals(0, execucao.saida(), execucao.log());
+        assertTrue(execucao.log().contains("[ERROR] sem o plugin"), execucao.log());
+        assertTrue(execucao.log().contains("::error::"), execucao.log());
+        assertFalse(Files.exists(pasta.resolve("saidas")), "Gravou versão apesar da falha");
+    }
+
+    @Test
     @Tag("INF-VER-032")
     @DisplayName("O CI não gera nem publica instalador")
     void naoGeraNemPublicaInstalador() throws IOException {
@@ -140,6 +228,51 @@ class CiWorkflowTest {
                 "O workflow usa outro segredo");
     }
 
+    private Execucao rodaScriptDaTag(Path pasta, String versao, boolean tagExiste) throws Exception {
+        // git ls-remote --exit-code sai com 2 quando não acha a referência.
+        String git = "[ \"$1\" != ls-remote ] || exit " + (tagExiste ? 0 : 2);
+        return roda(pasta, "tag", "git", git, versao);
+    }
+
+    /**
+     * Roda o script do passo do job como o GitHub o roda ({@code bash -e}). O {@code PATH} só tem o
+     * programa falso, que anota os argumentos de cada chamada e executa o corpo dado.
+     */
+    private Execucao roda(Path pasta, String job, String programa, String corpo, String versao)
+            throws Exception {
+        assumeTrue(Files.isExecutable(BASH), "Sistema sem bash");
+        Path bin = Files.createDirectories(pasta.resolve("bin"));
+        Path falso = Files.writeString(bin.resolve(programa),
+                "#!/bin/sh\necho \"$*\" >> \"$CHAMADAS\"\n" + corpo + "\n");
+        Files.setPosixFilePermissions(falso, PosixFilePermissions.fromString("rwx------"));
+        Path script = Files.writeString(pasta.resolve("passo.sh"), ci.script(job));
+        Path chamadas = pasta.resolve("chamadas");
+        Files.deleteIfExists(chamadas);
+        Path log = pasta.resolve("log");
+
+        ProcessBuilder builder = new ProcessBuilder(BASH.toString(), "-e", script.toString())
+                .directory(pasta.toFile())
+                .redirectErrorStream(true)
+                .redirectOutput(log.toFile());
+        builder.environment().clear();
+        builder.environment().put("PATH", bin.toAbsolutePath().toString());
+        builder.environment().put("CHAMADAS", chamadas.toAbsolutePath().toString());
+        builder.environment().put("GITHUB_OUTPUT", pasta.resolve("saidas").toAbsolutePath().toString());
+        builder.environment().put("V", versao);
+        Process processo = builder.start();
+        boolean terminou = processo.waitFor(30, TimeUnit.SECONDS);
+        if (!terminou) {
+            processo.destroyForcibly();
+        }
+        assertTrue(terminou, "O script do job " + job + " não terminou");
+
+        return new Execucao(processo.exitValue(), Files.readString(log),
+                Files.exists(chamadas) ? Files.readAllLines(chamadas) : List.of());
+    }
+
+    private record Execucao(int saida, String log, List<String> chamadas) {
+    }
+
     private static List<String> capturas(String texto, String expressao) {
         return Pattern.compile(expressao).matcher(texto).results().map(r -> r.group(1)).toList();
     }
@@ -168,6 +301,25 @@ class CiWorkflowTest {
         /** O bloco de um job. */
         String job(String nome) throws IOException {
             return bloco(nome, 2);
+        }
+
+        /** O script do único passo do job escrito em bloco ({@code run: |}), sem o recuo. */
+        String script(String job) throws IOException {
+            List<String> script = new ArrayList<>();
+            int recuoDoRun = -1;
+            int blocos = 0;
+            for (String linha : job(job).split("\n")) {
+                if (linha.strip().equals("run: |")) {
+                    recuoDoRun = recuoDe(linha);
+                    blocos++;
+                } else if (recuoDoRun >= 0 && recuoDe(linha) > recuoDoRun) {
+                    script.add(linha.substring(recuoDoRun + 2));
+                } else {
+                    recuoDoRun = -1;
+                }
+            }
+            assertEquals(1, blocos, "Passos com run em bloco no job " + job);
+            return String.join("\n", script) + "\n";
         }
 
         private String bloco(String chave, int recuo) throws IOException {
