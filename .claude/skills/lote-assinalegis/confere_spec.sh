@@ -35,10 +35,13 @@ confere_alterados() {
 }
 
 confere_regras() {
-    local regras; regras=$(grep -E "^- $ID \[" "$spec" | grep -vc -- '-SEG-')
-    if [ "$regras" -eq 0 ]; then falha "regras: nenhuma"
-    elif [ "$regras" -gt $TETO_DE_REGRAS ]; then falha "regras: $regras (teto $TETO_DE_REGRAS): propor a divisão"
-    else ok "regras: $regras"; fi
+    local regras retiradas contagem
+    regras=$(grep -E "^- $ID \[" "$spec" | grep -v -- '-SEG-' | grep -vcE "^- $ID \[retirada\]")
+    retiradas=$(grep -E "^- $ID \[retirada\]" "$spec" | grep -vc -- '-SEG-')
+    contagem="$regras em vigor, $retiradas retiradas"
+    if [ "$regras" -eq 0 ]; then falha "regras: $contagem"
+    elif [ "$regras" -gt $TETO_DE_REGRAS ]; then falha "regras: $contagem (teto $TETO_DE_REGRAS): propor a divisão"
+    else ok "regras: $contagem"; fi
     echo "       dúvidas: $(grep -cE '^- D[0-9]+' "$spec"), com [fluxo]: $(grep -cE '^- D[0-9]+ \[fluxo\]' "$spec")"
 }
 
