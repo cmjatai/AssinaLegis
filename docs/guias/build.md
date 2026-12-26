@@ -80,3 +80,42 @@ Dependência nova pede `requires` em `src/main/java/module-info.java`.
 Quando a versão muda, e como, está em [`docs/specs/infra/versionamento.md`](../specs/infra/versionamento.md).
 Gerar um instalador não é publicá-lo: a publicação é do responsável, depois da validação manual com
 certificado A1 e com token A3.
+
+### Antes de gerar: o JDK
+
+Em cada máquina que vai gerar instalador (Linux e Windows), veja o JDK que o Maven usa:
+
+```bash
+mvn -version
+```
+
+A linha `Java version` traz a versão e o fornecedor (`vendor`). Os dois têm de ser iguais nas duas máquinas, e a
+versão é a correção mais recente do JDK 21 desse fornecedor.
+
+### Depois de gerar: a soma SHA-256
+
+No Linux:
+
+```bash
+sha256sum dist/assinalegis_<versão>_amd64.deb
+```
+
+No Windows, no PowerShell:
+
+```powershell
+Get-FileHash dist\AssinaLegis-<versão>.msi -Algorithm SHA256
+```
+
+Maiúsculas e minúsculas não fazem diferença na soma.
+
+### O texto da versão
+
+Copie para o texto da versão, no GitHub:
+
+- o nome de cada instalador e o SHA-256 dele;
+- o fornecedor e a versão do JDK que gerou os instaladores;
+- a orientação: baixe o instalador só da
+  [página de versões do GitHub](https://github.com/cmjatai/AssinaLegis/releases).
+
+O GitHub também calcula a soma de cada arquivo da versão: depois de enviar os instaladores, confira que ela é
+igual à do texto.
