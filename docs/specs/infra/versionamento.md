@@ -59,13 +59,16 @@ estava escrita em três lugares do `pom.xml`.
 - INF-VER-030 [implementado] O CI roda `mvn -B verify`, em Linux, com o JDK da versão do projeto, a cada
   push, em qualquer branch, e a cada PR para o `main`. O PR não é exigido: o branch é conferido no push.
   Decisão: D5. Evidência:
-  `.github/workflows/ci.yml:5`, `.github/workflows/ci.yml:28`, `.github/workflows/ci.yml:30`.
+  `.github/workflows/ci.yml:5`, `.github/workflows/ci.yml:31`, `.github/workflows/ci.yml:33`.
 - INF-VER-031 [implementado] No push no `main`, depois de o `verify` passar, o CI cria a tag `v<versão>`
   no commit que entrou, se ela ainda não existe. Com a versão parada, a tag já existe e nada é criado.
+  Versão lida que não seja `<número>.<número>.<número>` faz o job da tag falhar, com o valor recebido no
+  log, sem criar tag.
   Evidência:
-  `.github/workflows/ci.yml:33`, `.github/workflows/ci.yml:34`, `.github/workflows/ci.yml:43`.
+  `.github/workflows/ci.yml:45`, `.github/workflows/ci.yml:46`, `.github/workflows/ci.yml:57`,
+  `.github/workflows/ci.yml:61`.
 - INF-VER-032 [implementado] O CI não gera nem publica instalador. Evidência:
-  `.github/workflows/ci.yml:30`.
+  `.github/workflows/ci.yml:33`.
 
 ### Instalador
 
@@ -85,13 +88,13 @@ estava escrita em três lugares do `pom.xml`.
 - INF-VER-050 [implementado] O workflow do CI tem permissão só de leitura no repositório; apenas o job que
   cria a tag tem permissão de escrita, e ele só roda em push no `main`. Item da varredura: 7.
   Evidência:
-  `.github/workflows/ci.yml:12`, `.github/workflows/ci.yml:37`.
+  `.github/workflows/ci.yml:12`, `.github/workflows/ci.yml:50`.
 - INF-VER-051 [implementado] O CI usa o gatilho `pull_request`, nunca `pull_request_target`: código de PR
   vindo de fork não roda com permissão de escrita nem com segredo. Item da varredura: 7. Evidência:
   `.github/workflows/ci.yml:8`.
 - INF-VER-052 [implementado] O CI não usa segredo além do `GITHUB_TOKEN` da própria execução. Item da
   varredura: 7. Evidência:
-  `.github/workflows/ci.yml:47`.
+  `.github/workflows/ci.yml:65`.
 
 ## Dúvidas
 
