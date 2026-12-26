@@ -10,7 +10,7 @@ Quando ler: Antes de mexer na versão do `pom.xml`, no CI ou no `CHANGELOG.md`, 
 ## Escopo
 
 Quando a versão do AssinaLegis avança, onde ela mora, o que o CI confere e marca, e o que separa gerar
-um instalador de publicá-lo.
+um instalador de publicá-lo, inclusive o que acompanha a versão publicada e o JDK que gera os instaladores.
 
 Ponto de partida, em 2026-12-25: a versão publicada era a 1.2.0 (tag `v1.2.0`), não havia CI, e a versão
 estava escrita em três lugares do `pom.xml`.
@@ -29,7 +29,7 @@ estava escrita em três lugares do `pom.xml`.
   (`-SNAPSHOT` não é usado: o `jpackage` só aceita números). Evidência: `pom.xml:9`.
 - INF-VER-005 [implementado] Todo outro lugar que mostra a versão a lê de `${project.version}`: o
   `appVersion` dos perfis `deb` e `windows` e o `app.version` do `application.properties`. Evidência:
-  `src/main/resources/application.properties:2`, `pom.xml:303`, `pom.xml:346`.
+  `src/main/resources/application.properties:2`, `pom.xml:367`, `pom.xml:434`.
 - INF-VER-006 [acordado] Entre um instalador e o seguinte, o `main` leva o número do último instalador
   gerado. Decisão: D2. Evidência: a criar.
 - INF-VER-007 [acordado] O avanço é um commit próprio no `main`, que só muda a versão e o
@@ -69,8 +69,8 @@ estava escrita em três lugares do `pom.xml`.
 
 ### Instalador
 
-- INF-VER-040 [acordado] O instalador é gerado a partir do commit da tag, com a árvore limpa.
-  Evidência: a criar.
+- INF-VER-040 [acordado] O instalador é gerado a partir do commit da tag, com a árvore limpa e com
+  `clean` no comando do Maven. Evidência: a criar.
 - INF-VER-041 [acordado] Nenhum instalador é publicado sem validação manual de uma assinatura com
   certificado A1 e de duas assinaturas seguidas com token A3, no `.deb` e no `.msi` gerados para
   aquela versão. Evidência: a criar.
@@ -79,6 +79,12 @@ estava escrita em três lugares do `pom.xml`.
   criar.
 - INF-VER-043 [acordado] Correção urgente do instalador publicado sai de um branch aberto na tag dele,
   recebe o próximo número livre e entra também no `main`. Decisão: D3. Evidência: a criar.
+- INF-VER-044 [acordado] O texto de cada versão publicada traz o SHA-256 de cada instalador. Evidência:
+  a criar.
+- INF-VER-045 [acordado] O texto de cada versão publicada traz o fornecedor e a versão do JDK que gerou os
+  instaladores. Evidência: a criar.
+- INF-VER-046 [acordado] O `.deb` e o `.msi` da mesma versão saem do mesmo JDK 21, de mesmo fornecedor e
+  mesma versão, na correção mais recente. Evidência: a criar.
 
 ## Requisitos de segurança
 
@@ -116,6 +122,6 @@ estava escrita em três lugares do `pom.xml`.
 ## Fora do escopo
 
 - Instaladores gerados pelo CI e release automática no GitHub.
-- Assinatura do instalador e forma de o usuário conferir a origem dele.
+- Assinatura do instalador.
 - Atualização automática de dependências.
 - A versão do Java e das dependências (tratada na spec `infra/empacotamento.md`, a escrever).
