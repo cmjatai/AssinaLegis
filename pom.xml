@@ -18,7 +18,7 @@
         <javafx.version>21.0.2</javafx.version>
         <pdfbox.version>3.0.8</pdfbox.version>
         <bouncycastle.version>1.87</bouncycastle.version>
-        <jackson.version>2.16.1</jackson.version>
+        <jackson.version>2.21.10</jackson.version>
         <okhttp.version>4.12.1</okhttp.version>
         <okio.version>3.6.0</okio.version>
         <junit.version>5.10.2</junit.version>
